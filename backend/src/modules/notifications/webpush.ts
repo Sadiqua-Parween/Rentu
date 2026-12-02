@@ -3,6 +3,7 @@ import https from 'https';
 import http from 'http';
 import { URL } from 'url';
 import { query } from '../../config/db';
+import { ENV } from '../../config/env';
 
 function base64UrlToBuffer(b64url: string): Buffer {
   let b64 = b64url.replace(/-/g, '+').replace(/_/g, '/');
@@ -82,21 +83,78 @@ function encryptPayload(clientPublicKeyB64: string, clientAuthSecretB64: string,
   return Buffer.concat([recordHeader, encrypted]);
 }
 
-// Global VAPID keys (can be set via env, or generated once per server instance)
+// Global VAPID keys (pinned via VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY env vars; ephemeral fallback for local dev only)
 let vapidKeyPair: { publicKey: crypto.KeyObject; privateKey: crypto.KeyObject; rawPublicKeyB64: string } | null = null;
+
+function loadPinnedVapidKeys(): { publicKey: crypto.KeyObject; privateKey: crypto.KeyObject; rawPublicKeyB64: string } | null {
+  const pubEnv = ENV.VAPID_PUBLIC_KEY;
+  const privEnv = ENV.VAPID_PRIVATE_KEY;
+  if (!pubEnv || !privEnv) return null;
+
+  try {
+    // Support standard Web Push base64url raw keys (65-byte uncompressed P-256 public key + 32-byte scalar private key)
+    if (privEnv.includes('BEGIN')) {
+      const privateKey = crypto.createPrivateKey(privEnv.replace(/\\n/g, '\n'));
+      const publicKey = crypto.createPublicKey(privateKey);
+      const jwk = publicKey.export({ format: 'jwk' });
+      const rawPublicKey = Buffer.concat([
+        Buffer.from([0x04]),
+        base64UrlToBuffer(jwk.x as string),
+        base64UrlToBuffer(jwk.y as string),
+      ]);
+      return {
+        publicKey,
+        privateKey,
+        rawPublicKeyB64: bufferToBase64Url(rawPublicKey),
+      };
+    }
+
+    const rawPubBuf = base64UrlToBuffer(pubEnv);
+    if (rawPubBuf.length !== 65 || rawPubBuf[0] !== 0x04) {
+      throw new Error('VAPID_PUBLIC_KEY must be an uncompressed 65-byte P-256 EC key in base64url format');
+    }
+    const x = bufferToBase64Url(rawPubBuf.slice(1, 33));
+    const y = bufferToBase64Url(rawPubBuf.slice(33, 65));
+    const d = bufferToBase64Url(base64UrlToBuffer(privEnv));
+
+    const privateKey = crypto.createPrivateKey({
+      key: { kty: 'EC', crv: 'P-256', x, y, d },
+      format: 'jwk',
+    });
+    const publicKey = crypto.createPublicKey({
+      key: { kty: 'EC', crv: 'P-256', x, y },
+      format: 'jwk',
+    });
+
+    return {
+      publicKey,
+      privateKey,
+      rawPublicKeyB64: bufferToBase64Url(rawPubBuf),
+    };
+  } catch (err: any) {
+    console.error('Failed to load pinned VAPID keys from environment:', err.message);
+    return null;
+  }
+}
 
 function getOrCreateVapidKeys() {
   if (!vapidKeyPair) {
-    const kp = crypto.generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
-    const jwk = kp.publicKey.export({ format: 'jwk' });
-    const x = base64UrlToBuffer(jwk.x as string);
-    const y = base64UrlToBuffer(jwk.y as string);
-    const rawPublicKey = Buffer.concat([Buffer.from([0x04]), x, y]);
-    vapidKeyPair = {
-      publicKey: kp.publicKey,
-      privateKey: kp.privateKey,
-      rawPublicKeyB64: bufferToBase64Url(rawPublicKey),
-    };
+    vapidKeyPair = loadPinnedVapidKeys();
+    if (!vapidKeyPair) {
+      if (ENV.NODE_ENV === 'production') {
+        console.warn('VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY not configured; falling back to ephemeral instance VAPID keys.');
+      }
+      const kp = crypto.generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
+      const jwk = kp.publicKey.export({ format: 'jwk' });
+      const x = base64UrlToBuffer(jwk.x as string);
+      const y = base64UrlToBuffer(jwk.y as string);
+      const rawPublicKey = Buffer.concat([Buffer.from([0x04]), x, y]);
+      vapidKeyPair = {
+        publicKey: kp.publicKey,
+        privateKey: kp.privateKey,
+        rawPublicKeyB64: bufferToBase64Url(rawPublicKey),
+      };
+    }
   }
   return vapidKeyPair;
 }
@@ -116,7 +174,7 @@ function createVapidJwt(endpointUrl: string): string {
       JSON.stringify({
         aud,
         exp: Math.floor(Date.now() / 1000) + 12 * 3600,
-        sub: 'mailto:support@rentu.site',
+        sub: ENV.VAPID_SUBJECT || 'mailto:support@rentu.site',
       })
     )
   );

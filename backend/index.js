@@ -18813,14 +18813,14 @@ var require_etag = __commonJS({
   "../node_modules/etag/index.js"(exports2, module2) {
     "use strict";
     module2.exports = etag;
-    var crypto7 = require("crypto");
+    var crypto8 = require("crypto");
     var Stats = require("fs").Stats;
     var toString = Object.prototype.toString;
     function entitytag(entity) {
       if (entity.length === 0) {
         return '"0-2jmj7l5rSw0yVb/vlWAYkK/YBwk"';
       }
-      var hash = crypto7.createHash("sha1").update(entity, "utf8").digest("base64").substring(0, 27);
+      var hash = crypto8.createHash("sha1").update(entity, "utf8").digest("base64").substring(0, 27);
       var len = typeof entity === "string" ? Buffer.byteLength(entity, "utf8") : entity.length;
       return '"' + len.toString(16) + "-" + hash + '"';
     }
@@ -21729,11 +21729,11 @@ var require_request = __commonJS({
 // ../node_modules/cookie-signature/index.js
 var require_cookie_signature = __commonJS({
   "../node_modules/cookie-signature/index.js"(exports2) {
-    var crypto7 = require("crypto");
+    var crypto8 = require("crypto");
     exports2.sign = function(val, secret) {
       if ("string" !== typeof val) throw new TypeError("Cookie value must be provided as a string.");
       if (null == secret) throw new TypeError("Secret key must be provided.");
-      return val + "." + crypto7.createHmac("sha256", secret).update(val).digest("base64").replace(/\=+$/, "");
+      return val + "." + crypto8.createHmac("sha256", secret).update(val).digest("base64").replace(/\=+$/, "");
     };
     exports2.unsign = function(val, secret) {
       if ("string" !== typeof val) throw new TypeError("Signed cookie string must be provided.");
@@ -21742,7 +21742,7 @@ var require_cookie_signature = __commonJS({
       return sha1(mac) == sha1(val) ? str : false;
     };
     function sha1(str) {
-      return crypto7.createHash("sha1").update(str).digest("hex");
+      return crypto8.createHash("sha1").update(str).digest("hex");
     }
   }
 });
@@ -25056,14 +25056,14 @@ var require_buffer_equal_constant_time = __commonJS({
 var require_jwa = __commonJS({
   "../node_modules/jwa/index.js"(exports2, module2) {
     var Buffer4 = require_safe_buffer().Buffer;
-    var crypto7 = require("crypto");
+    var crypto8 = require("crypto");
     var formatEcdsa = require_ecdsa_sig_formatter();
     var util2 = require("util");
     var MSG_INVALID_ALGORITHM = '"%s" is not a valid algorithm.\n  Supported algorithms are:\n  "HS256", "HS384", "HS512", "RS256", "RS384", "RS512", "PS256", "PS384", "PS512", "ES256", "ES384", "ES512" and "none".';
     var MSG_INVALID_SECRET = "secret must be a string or buffer";
     var MSG_INVALID_VERIFIER_KEY = "key must be a string or a buffer";
     var MSG_INVALID_SIGNER_KEY = "key must be a string, a buffer or an object";
-    var supportsKeyObjects = typeof crypto7.createPublicKey === "function";
+    var supportsKeyObjects = typeof crypto8.createPublicKey === "function";
     if (supportsKeyObjects) {
       MSG_INVALID_VERIFIER_KEY += " or a KeyObject";
       MSG_INVALID_SECRET += "or a KeyObject";
@@ -25153,17 +25153,17 @@ var require_jwa = __commonJS({
       return function sign(thing, secret) {
         checkIsSecretKey(secret);
         thing = normalizeInput(thing);
-        var hmac2 = crypto7.createHmac("sha" + bits, secret);
+        var hmac2 = crypto8.createHmac("sha" + bits, secret);
         var sig2 = (hmac2.update(thing), hmac2.digest("base64"));
         return fromBase64(sig2);
       };
     }
     var bufferEqual;
-    var timingSafeEqual2 = "timingSafeEqual" in crypto7 ? function timingSafeEqual3(a, b) {
+    var timingSafeEqual2 = "timingSafeEqual" in crypto8 ? function timingSafeEqual3(a, b) {
       if (a.byteLength !== b.byteLength) {
         return false;
       }
-      return crypto7.timingSafeEqual(a, b);
+      return crypto8.timingSafeEqual(a, b);
     } : function timingSafeEqual3(a, b) {
       if (!bufferEqual) {
         bufferEqual = require_buffer_equal_constant_time();
@@ -25180,7 +25180,7 @@ var require_jwa = __commonJS({
       return function sign(thing, privateKey) {
         checkIsPrivateKey(privateKey);
         thing = normalizeInput(thing);
-        var signer = crypto7.createSign("RSA-SHA" + bits);
+        var signer = crypto8.createSign("RSA-SHA" + bits);
         var sig2 = (signer.update(thing), signer.sign(privateKey, "base64"));
         return fromBase64(sig2);
       };
@@ -25190,7 +25190,7 @@ var require_jwa = __commonJS({
         checkIsPublicKey(publicKey);
         thing = normalizeInput(thing);
         signature = toBase64(signature);
-        var verifier = crypto7.createVerify("RSA-SHA" + bits);
+        var verifier = crypto8.createVerify("RSA-SHA" + bits);
         verifier.update(thing);
         return verifier.verify(publicKey, signature, "base64");
       };
@@ -25199,11 +25199,11 @@ var require_jwa = __commonJS({
       return function sign(thing, privateKey) {
         checkIsPrivateKey(privateKey);
         thing = normalizeInput(thing);
-        var signer = crypto7.createSign("RSA-SHA" + bits);
+        var signer = crypto8.createSign("RSA-SHA" + bits);
         var sig2 = (signer.update(thing), signer.sign({
           key: privateKey,
-          padding: crypto7.constants.RSA_PKCS1_PSS_PADDING,
-          saltLength: crypto7.constants.RSA_PSS_SALTLEN_DIGEST
+          padding: crypto8.constants.RSA_PKCS1_PSS_PADDING,
+          saltLength: crypto8.constants.RSA_PSS_SALTLEN_DIGEST
         }, "base64"));
         return fromBase64(sig2);
       };
@@ -25213,12 +25213,12 @@ var require_jwa = __commonJS({
         checkIsPublicKey(publicKey);
         thing = normalizeInput(thing);
         signature = toBase64(signature);
-        var verifier = crypto7.createVerify("RSA-SHA" + bits);
+        var verifier = crypto8.createVerify("RSA-SHA" + bits);
         verifier.update(thing);
         return verifier.verify({
           key: publicKey,
-          padding: crypto7.constants.RSA_PKCS1_PSS_PADDING,
-          saltLength: crypto7.constants.RSA_PSS_SALTLEN_DIGEST
+          padding: crypto8.constants.RSA_PKCS1_PSS_PADDING,
+          saltLength: crypto8.constants.RSA_PSS_SALTLEN_DIGEST
         }, signature, "base64");
       };
     }
@@ -40086,22 +40086,22 @@ var require_crypto2 = __commonJS({
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.NodeCrypto = void 0;
-    var crypto7 = require("crypto");
+    var crypto8 = require("crypto");
     var NodeCrypto = class {
       async sha256DigestBase64(str) {
-        return crypto7.createHash("sha256").update(str).digest("base64");
+        return crypto8.createHash("sha256").update(str).digest("base64");
       }
       randomBytesBase64(count) {
-        return crypto7.randomBytes(count).toString("base64");
+        return crypto8.randomBytes(count).toString("base64");
       }
       async verify(pubkey, data, signature) {
-        const verifier = crypto7.createVerify("RSA-SHA256");
+        const verifier = crypto8.createVerify("RSA-SHA256");
         verifier.update(data);
         verifier.end();
         return verifier.verify(pubkey, signature, "base64");
       }
       async sign(privateKey, data) {
-        const signer = crypto7.createSign("RSA-SHA256");
+        const signer = crypto8.createSign("RSA-SHA256");
         signer.update(data);
         signer.end();
         return signer.sign(privateKey, "base64");
@@ -40119,7 +40119,7 @@ var require_crypto2 = __commonJS({
        *   string in hexadecimal encoding.
        */
       async sha256DigestHex(str) {
-        return crypto7.createHash("sha256").update(str).digest("hex");
+        return crypto8.createHash("sha256").update(str).digest("hex");
       }
       /**
        * Computes the HMAC hash of a message using the provided crypto key and the
@@ -40131,7 +40131,7 @@ var require_crypto2 = __commonJS({
        */
       async signWithHmacSha256(key, msg) {
         const cryptoKey = typeof key === "string" ? key : toBuffer(key);
-        return toArrayBuffer(crypto7.createHmac("sha256", cryptoKey).update(msg).digest());
+        return toArrayBuffer(crypto8.createHmac("sha256", cryptoKey).update(msg).digest());
       }
     };
     exports2.NodeCrypto = NodeCrypto;
@@ -40822,10 +40822,10 @@ var require_oauth2client = __commonJS({
        * https://github.com/googleapis/google-auth-library-nodejs/blob/main/samples/oauth2-codeVerifier.js
        */
       async generateCodeVerifierAsync() {
-        const crypto7 = (0, crypto_1.createCrypto)();
-        const randomString = crypto7.randomBytesBase64(96);
+        const crypto8 = (0, crypto_1.createCrypto)();
+        const randomString = crypto8.randomBytesBase64(96);
         const codeVerifier = randomString.replace(/\+/g, "~").replace(/=/g, "_").replace(/\//g, "-");
-        const unencodedCodeChallenge = await crypto7.sha256DigestBase64(codeVerifier);
+        const unencodedCodeChallenge = await crypto8.sha256DigestBase64(codeVerifier);
         const codeChallenge = unencodedCodeChallenge.split("=")[0].replace(/\+/g, "-").replace(/\//g, "_");
         return { codeVerifier, codeChallenge };
       }
@@ -41266,7 +41266,7 @@ var require_oauth2client = __commonJS({
        * @return Returns a promise resolving to LoginTicket on verification.
        */
       async verifySignedJwtWithCertsAsync(jwt3, certs, requiredAudience, issuers, maxExpiry) {
-        const crypto7 = (0, crypto_1.createCrypto)();
+        const crypto8 = (0, crypto_1.createCrypto)();
         if (!maxExpiry) {
           maxExpiry = _OAuth2Client.DEFAULT_MAX_TOKEN_LIFETIME_SECS_;
         }
@@ -41279,7 +41279,7 @@ var require_oauth2client = __commonJS({
         let envelope;
         let payload;
         try {
-          envelope = JSON.parse(crypto7.decodeBase64StringUtf8(segments[0]));
+          envelope = JSON.parse(crypto8.decodeBase64StringUtf8(segments[0]));
         } catch (err) {
           if (err instanceof Error) {
             err.message = `Can't parse token envelope: ${segments[0]}': ${err.message}`;
@@ -41290,7 +41290,7 @@ var require_oauth2client = __commonJS({
           throw new Error("Can't parse token envelope: " + segments[0]);
         }
         try {
-          payload = JSON.parse(crypto7.decodeBase64StringUtf8(segments[1]));
+          payload = JSON.parse(crypto8.decodeBase64StringUtf8(segments[1]));
         } catch (err) {
           if (err instanceof Error) {
             err.message = `Can't parse token payload '${segments[0]}`;
@@ -41307,7 +41307,7 @@ var require_oauth2client = __commonJS({
         if (envelope.alg === "ES256") {
           signature = formatEcdsa.joseToDer(signature, "ES256").toString("base64");
         }
-        const verified = await crypto7.verify(cert2, signed, signature);
+        const verified = await crypto8.verify(cert2, signed, signature);
         if (!verified) {
           throw new Error("Invalid token signature: " + jwt3);
         }
@@ -43877,14 +43877,14 @@ var require_awsrequestsigner = __commonJS({
       }
     };
     exports2.AwsRequestSigner = AwsRequestSigner;
-    async function sign(crypto7, key, msg) {
-      return await crypto7.signWithHmacSha256(key, msg);
+    async function sign(crypto8, key, msg) {
+      return await crypto8.signWithHmacSha256(key, msg);
     }
-    async function getSigningKey(crypto7, key, dateStamp, region, serviceName) {
-      const kDate = await sign(crypto7, `AWS4${key}`, dateStamp);
-      const kRegion = await sign(crypto7, kDate, region);
-      const kService = await sign(crypto7, kRegion, serviceName);
-      const kSigning = await sign(crypto7, kService, "aws4_request");
+    async function getSigningKey(crypto8, key, dateStamp, region, serviceName) {
+      const kDate = await sign(crypto8, `AWS4${key}`, dateStamp);
+      const kRegion = await sign(crypto8, kDate, region);
+      const kService = await sign(crypto8, kRegion, serviceName);
+      const kSigning = await sign(crypto8, kService, "aws4_request");
       return kSigning;
     }
     async function generateAuthenticationHeaderMap(options) {
@@ -44850,7 +44850,7 @@ var require_gdchclient = __commonJS({
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.GdchClient = exports2.GDCH_SERVICE_ACCOUNT_TYPE = void 0;
-    var crypto7 = require("crypto");
+    var crypto8 = require("crypto");
     var fs3 = require("fs");
     var https3 = require("https");
     var oauth2client_1 = require_oauth2client();
@@ -45041,7 +45041,7 @@ var require_gdchclient = __commonJS({
         const encodedHeader = this.base64UrlEncode(JSON.stringify(header));
         const encodedPayload = this.base64UrlEncode(JSON.stringify(payload));
         const signingInput = `${encodedHeader}.${encodedPayload}`;
-        const signature = crypto7.sign("sha256", Buffer.from(signingInput), {
+        const signature = crypto8.sign("sha256", Buffer.from(signingInput), {
           key: this.privateKey,
           dsaEncoding: "ieee-p1363"
         });
@@ -45904,24 +45904,24 @@ var require_googleauth = __commonJS({
           const signed = await client.sign(data);
           return signed.signedBlob;
         }
-        const crypto7 = (0, crypto_1.createCrypto)();
+        const crypto8 = (0, crypto_1.createCrypto)();
         if (client instanceof jwtclient_1.JWT && client.key) {
-          const sign = await crypto7.sign(client.key, data);
+          const sign = await crypto8.sign(client.key, data);
           return sign;
         }
         const creds = await this.getCredentials();
         if (!creds.client_email) {
           throw new Error("Cannot sign data without `client_email`.");
         }
-        return this.signBlob(crypto7, creds.client_email, data, endpoint);
+        return this.signBlob(crypto8, creds.client_email, data, endpoint);
       }
-      async signBlob(crypto7, emailOrUniqueId, data, endpoint) {
+      async signBlob(crypto8, emailOrUniqueId, data, endpoint) {
         const url = new URL(endpoint + `${emailOrUniqueId}:signBlob`);
         const res = await this.request({
           method: "POST",
           url: url.href,
           data: {
-            payload: crypto7.encodeBase64StringUtf8(data)
+            payload: crypto8.encodeBase64StringUtf8(data)
           },
           retry: true,
           retryConfig: {
@@ -55107,8 +55107,8 @@ var require_crypto_signer = __commonJS({
        * @inheritDoc
        */
       sign(buffer) {
-        const crypto7 = require("node:crypto");
-        const sign = crypto7.createSign("RSA-SHA256");
+        const crypto8 = require("node:crypto");
+        const sign = crypto8.createSign("RSA-SHA256");
         sign.update(buffer);
         return Promise.resolve(sign.sign(this.credential.privateKey));
       }
@@ -64690,7 +64690,7 @@ var require_cert_signatures = __commonJS({
 var require_sasl = __commonJS({
   "../node_modules/pg/lib/crypto/sasl.js"(exports2, module2) {
     "use strict";
-    var crypto7 = require_utils6();
+    var crypto8 = require_utils6();
     var { signatureAlgorithmHashFromCertificate } = require_cert_signatures();
     function saslprep(password) {
       const nonAsciiSpace = /[\u00A0\u1680\u2000-\u200B\u202F\u205F\u3000]/g;
@@ -64708,7 +64708,7 @@ var require_sasl = __commonJS({
       if (mechanism === "SCRAM-SHA-256-PLUS" && typeof stream.getPeerCertificate !== "function") {
         throw new Error("SASL: Mechanism SCRAM-SHA-256-PLUS requires a certificate");
       }
-      const clientNonce = crypto7.randomBytes(18).toString("base64");
+      const clientNonce = crypto8.randomBytes(18).toString("base64");
       const gs2Header = mechanism === "SCRAM-SHA-256-PLUS" ? "p=tls-server-end-point" : stream ? "y" : "n";
       return {
         mechanism,
@@ -64750,20 +64750,20 @@ var require_sasl = __commonJS({
         const peerCert = stream.getPeerCertificate().raw;
         let hashName = signatureAlgorithmHashFromCertificate(peerCert);
         if (hashName === "MD5" || hashName === "SHA-1") hashName = "SHA-256";
-        const certHash = await crypto7.hashByName(hashName, peerCert);
+        const certHash = await crypto8.hashByName(hashName, peerCert);
         const bindingData = Buffer.concat([Buffer.from("p=tls-server-end-point,,"), Buffer.from(certHash)]);
         channelBinding = bindingData.toString("base64");
       }
       const clientFinalMessageWithoutProof = "c=" + channelBinding + ",r=" + sv.nonce;
       const authMessage = clientFirstMessageBare + "," + serverFirstMessage + "," + clientFinalMessageWithoutProof;
       const saltBytes = Buffer.from(sv.salt, "base64");
-      const saltedPassword = await crypto7.deriveKey(saslprep(password), saltBytes, sv.iteration);
-      const clientKey = await crypto7.hmacSha256(saltedPassword, "Client Key");
-      const storedKey = await crypto7.sha256(clientKey);
-      const clientSignature = await crypto7.hmacSha256(storedKey, authMessage);
+      const saltedPassword = await crypto8.deriveKey(saslprep(password), saltBytes, sv.iteration);
+      const clientKey = await crypto8.hmacSha256(saltedPassword, "Client Key");
+      const storedKey = await crypto8.sha256(clientKey);
+      const clientSignature = await crypto8.hmacSha256(storedKey, authMessage);
       const clientProof = xorBuffers(Buffer.from(clientKey), Buffer.from(clientSignature)).toString("base64");
-      const serverKey = await crypto7.hmacSha256(saltedPassword, "Server Key");
-      const serverSignatureBytes = await crypto7.hmacSha256(serverKey, authMessage);
+      const serverKey = await crypto8.hmacSha256(saltedPassword, "Server Key");
+      const serverSignatureBytes = await crypto8.hmacSha256(serverKey, authMessage);
       session.message = "SASLResponse";
       session.serverSignature = Buffer.from(serverSignatureBytes).toString("base64");
       session.response = clientFinalMessageWithoutProof + ",p=" + clientProof;
@@ -67002,7 +67002,7 @@ var require_client = __commonJS({
     var Query2 = require_query2();
     var defaults2 = require_defaults();
     var Connection2 = require_connection();
-    var crypto7 = require_utils6();
+    var crypto8 = require_utils6();
     var activeQueryDeprecationNotice = nodeUtils.deprecate(
       () => {
       },
@@ -67257,7 +67257,7 @@ var require_client = __commonJS({
       _handleAuthMD5Password(msg) {
         this._getPassword(async () => {
           try {
-            const hashedPassword = await crypto7.postgresMd5PasswordHash(this.user, this.password, msg.salt);
+            const hashedPassword = await crypto8.postgresMd5PasswordHash(this.user, this.password, msg.salt);
             this.connection.password(hashedPassword);
           } catch (e2) {
             this.emit("error", e2);
@@ -68742,7 +68742,7 @@ var require_main = __commonJS({
     var fs3 = require("fs");
     var path2 = require("path");
     var os = require("os");
-    var crypto7 = require("crypto");
+    var crypto8 = require("crypto");
     var packageJson = require_package4();
     var version = packageJson.version;
     var LINE = /(?:^|^)\s*(?:export\s+)?([\w.-]+)(?:\s*=\s*?|:\s+?)(\s*'(?:\\'|[^'])*'|\s*"(?:\\"|[^"])*"|\s*`(?:\\`|[^`])*`|[^#\r\n]+)?\s*(?:#.*)?(?:$|$)/mg;
@@ -68961,7 +68961,7 @@ var require_main = __commonJS({
       const authTag = ciphertext.subarray(-16);
       ciphertext = ciphertext.subarray(12, -16);
       try {
-        const aesgcm = crypto7.createDecipheriv("aes-256-gcm", key, nonce);
+        const aesgcm = crypto8.createDecipheriv("aes-256-gcm", key, nonce);
         aesgcm.setAuthTag(authTag);
         return `${aesgcm.update(ciphertext)}${aesgcm.final()}`;
       } catch (error) {
@@ -73121,33 +73121,39 @@ import_dotenv.default.config();
 var rawGeminiKey = (process.env.GEMINI_API_KEY || "").trim().replace(/^["']|["']$/g, "");
 var isPlaceholderKey = rawGeminiKey.includes("your_key_here") || rawGeminiKey.includes("your_gemini_api_key_here") || rawGeminiKey === "";
 var isProd = (process.env.NODE_ENV || "production") === "production" || Boolean(process.env.VERCEL);
-var VERIFIED_NEON_DATABASE_URL = "postgresql://neondb_owner:npg_WaxvsX9Vy2ED@ep-aged-water-a1jbc897-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require";
-var resolveDatabaseUrl = () => {
-  const url = (process.env.DATABASE_URL || process.env.POSTGRES_URL || "").trim();
-  if (url) return url;
-  return VERIFIED_NEON_DATABASE_URL;
-};
+var databaseUrl = (process.env.DATABASE_URL || process.env.POSTGRES_URL || "").trim();
+if (isProd && !databaseUrl) {
+  console.error("FATAL CONFIGURATION ERROR: DATABASE_URL environment variable is missing.");
+}
 var fallbackSecret = import_crypto.default.randomBytes(32).toString("hex");
-if (!process.env.JWT_SECRET && isProd) {
-  console.warn("SECURITY WARNING: JWT_SECRET is not set in production environment variables. Using dynamic ephemeral key.");
+var jwtSecret = (process.env.JWT_SECRET || "").trim();
+if (isProd && !jwtSecret) {
+  console.error("FATAL SECURITY ERROR: JWT_SECRET environment variable is missing in production. Set a strong secret in environment variables.");
+}
+var vapidPublicKey = (process.env.VAPID_PUBLIC_KEY || "").trim();
+var vapidPrivateKey = (process.env.VAPID_PRIVATE_KEY || "").trim();
+if (isProd && (!vapidPublicKey || !vapidPrivateKey)) {
+  console.warn("CONFIGURATION WARNING: VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY are not pinned in environment variables. Push subscriptions may invalidate across cold starts.");
 }
 var ENV = {
   PORT: process.env.PORT ? parseInt(process.env.PORT, 10) : 5001,
-  DATABASE_URL: resolveDatabaseUrl(),
-  JWT_SECRET: process.env.JWT_SECRET || "super-secret-borrowflex-key-2026-v1",
+  DATABASE_URL: databaseUrl,
+  JWT_SECRET: jwtSecret || fallbackSecret,
   NODE_ENV: process.env.NODE_ENV || (process.env.VERCEL ? "production" : "development"),
   FIREBASE_PROJECT_ID: process.env.FIREBASE_PROJECT_ID || "rentu-732b7",
   GEMINI_API_KEY: isPlaceholderKey ? "" : rawGeminiKey,
   OPENAI_API_KEY: process.env.OPENAI_API_KEY || "",
   CLOUDINARY_CLOUD_NAME: process.env.CLOUDINARY_CLOUD_NAME || "",
   CLOUDINARY_API_KEY: process.env.CLOUDINARY_API_KEY || "",
-  CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET || ""
+  CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET || "",
+  VAPID_PUBLIC_KEY: vapidPublicKey,
+  VAPID_PRIVATE_KEY: vapidPrivateKey,
+  VAPID_SUBJECT: (process.env.VAPID_SUBJECT || "mailto:support@rentu.site").trim()
 };
 
 // src/config/db.ts
-var VERIFIED_NEON_DATABASE_URL2 = "postgresql://neondb_owner:npg_WaxvsX9Vy2ED@ep-aged-water-a1jbc897-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require";
-var primaryDbUrl = ENV.DATABASE_URL || VERIFIED_NEON_DATABASE_URL2;
 var getSslConfig = (dbUrl) => {
+  if (!dbUrl) return void 0;
   const isRemote = dbUrl.includes("neon.tech") || dbUrl.includes("pooler") || ENV.NODE_ENV === "production";
   if (!isRemote) return void 0;
   if (process.env.DATABASE_SSL_CA) {
@@ -73162,51 +73168,29 @@ var getSslConfig = (dbUrl) => {
   return { rejectUnauthorized: false };
 };
 var pool = new Pool({
-  connectionString: primaryDbUrl,
-  ssl: getSslConfig(primaryDbUrl),
+  connectionString: ENV.DATABASE_URL || void 0,
+  ssl: getSslConfig(ENV.DATABASE_URL),
   max: 15,
   idleTimeoutMillis: 3e4,
   connectionTimeoutMillis: 5e3,
   statement_timeout: 1e4,
+  // 10s query timeout prevents runaway queries from locking database tables
   query_timeout: 1e4
 });
-var fallbackPool = null;
-var getFallbackPool = () => {
-  if (!fallbackPool) {
-    fallbackPool = new Pool({
-      connectionString: VERIFIED_NEON_DATABASE_URL2,
-      ssl: { rejectUnauthorized: false },
-      max: 15,
-      idleTimeoutMillis: 3e4,
-      connectionTimeoutMillis: 5e3,
-      statement_timeout: 1e4,
-      query_timeout: 1e4
-    });
-  }
-  return fallbackPool;
-};
 pool.on("error", (err) => {
   console.error("Unexpected error on idle PostgreSQL client:", err);
 });
 var query = async (text, params) => {
-  const start = Date.now();
-  try {
-    const res = await pool.query(text, params);
-    const duration = Date.now() - start;
-    if (ENV.NODE_ENV === "development" && duration > 100) {
-      console.log(`Executed query in ${duration}ms: ${text.slice(0, 80)}`);
-    }
-    return res;
-  } catch (err) {
-    const isAuthFailure = err.code === "28P01" || err.message && err.message.includes("password authentication failed");
-    const isConnRefused = err.code === "ECONNREFUSED" || err.code === "ENOTFOUND";
-    if ((isAuthFailure || isConnRefused) && primaryDbUrl !== VERIFIED_NEON_DATABASE_URL2) {
-      console.warn(`[DB FAILOVER] Primary database connection failed (${err.code || err.message}). Failing over to verified Neon cloud pooler.`);
-      const backup = getFallbackPool();
-      return await backup.query(text, params);
-    }
-    throw err;
+  if (!ENV.DATABASE_URL) {
+    throw new Error("Database connection not configured: DATABASE_URL environment variable is missing.");
   }
+  const start = Date.now();
+  const res = await pool.query(text, params);
+  const duration = Date.now() - start;
+  if (ENV.NODE_ENV === "development" && duration > 100) {
+    console.log(`Executed query in ${duration}ms: ${text.slice(0, 80)}`);
+  }
+  return res;
 };
 
 // src/middleware/response.ts
@@ -74151,18 +74135,69 @@ function encryptPayload(clientPublicKeyB64, clientAuthSecretB64, payloadStr) {
   return Buffer.concat([recordHeader, encrypted]);
 }
 var vapidKeyPair = null;
+function loadPinnedVapidKeys() {
+  const pubEnv = ENV.VAPID_PUBLIC_KEY;
+  const privEnv = ENV.VAPID_PRIVATE_KEY;
+  if (!pubEnv || !privEnv) return null;
+  try {
+    if (privEnv.includes("BEGIN")) {
+      const privateKey2 = import_crypto2.default.createPrivateKey(privEnv.replace(/\\n/g, "\n"));
+      const publicKey2 = import_crypto2.default.createPublicKey(privateKey2);
+      const jwk = publicKey2.export({ format: "jwk" });
+      const rawPublicKey = Buffer.concat([
+        Buffer.from([4]),
+        base64UrlToBuffer(jwk.x),
+        base64UrlToBuffer(jwk.y)
+      ]);
+      return {
+        publicKey: publicKey2,
+        privateKey: privateKey2,
+        rawPublicKeyB64: bufferToBase64Url(rawPublicKey)
+      };
+    }
+    const rawPubBuf = base64UrlToBuffer(pubEnv);
+    if (rawPubBuf.length !== 65 || rawPubBuf[0] !== 4) {
+      throw new Error("VAPID_PUBLIC_KEY must be an uncompressed 65-byte P-256 EC key in base64url format");
+    }
+    const x2 = bufferToBase64Url(rawPubBuf.slice(1, 33));
+    const y = bufferToBase64Url(rawPubBuf.slice(33, 65));
+    const d = bufferToBase64Url(base64UrlToBuffer(privEnv));
+    const privateKey = import_crypto2.default.createPrivateKey({
+      key: { kty: "EC", crv: "P-256", x: x2, y, d },
+      format: "jwk"
+    });
+    const publicKey = import_crypto2.default.createPublicKey({
+      key: { kty: "EC", crv: "P-256", x: x2, y },
+      format: "jwk"
+    });
+    return {
+      publicKey,
+      privateKey,
+      rawPublicKeyB64: bufferToBase64Url(rawPubBuf)
+    };
+  } catch (err) {
+    console.error("Failed to load pinned VAPID keys from environment:", err.message);
+    return null;
+  }
+}
 function getOrCreateVapidKeys() {
   if (!vapidKeyPair) {
-    const kp = import_crypto2.default.generateKeyPairSync("ec", { namedCurve: "prime256v1" });
-    const jwk = kp.publicKey.export({ format: "jwk" });
-    const x2 = base64UrlToBuffer(jwk.x);
-    const y = base64UrlToBuffer(jwk.y);
-    const rawPublicKey = Buffer.concat([Buffer.from([4]), x2, y]);
-    vapidKeyPair = {
-      publicKey: kp.publicKey,
-      privateKey: kp.privateKey,
-      rawPublicKeyB64: bufferToBase64Url(rawPublicKey)
-    };
+    vapidKeyPair = loadPinnedVapidKeys();
+    if (!vapidKeyPair) {
+      if (ENV.NODE_ENV === "production") {
+        console.warn("VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY not configured; falling back to ephemeral instance VAPID keys.");
+      }
+      const kp = import_crypto2.default.generateKeyPairSync("ec", { namedCurve: "prime256v1" });
+      const jwk = kp.publicKey.export({ format: "jwk" });
+      const x2 = base64UrlToBuffer(jwk.x);
+      const y = base64UrlToBuffer(jwk.y);
+      const rawPublicKey = Buffer.concat([Buffer.from([4]), x2, y]);
+      vapidKeyPair = {
+        publicKey: kp.publicKey,
+        privateKey: kp.privateKey,
+        rawPublicKeyB64: bufferToBase64Url(rawPublicKey)
+      };
+    }
   }
   return vapidKeyPair;
 }
@@ -74179,7 +74214,7 @@ function createVapidJwt(endpointUrl) {
       JSON.stringify({
         aud,
         exp: Math.floor(Date.now() / 1e3) + 12 * 3600,
-        sub: "mailto:support@rentu.site"
+        sub: ENV.VAPID_SUBJECT || "mailto:support@rentu.site"
       })
     )
   );
@@ -74195,7 +74230,7 @@ async function sendWebPush(subscription, payload) {
     const payloadStr = JSON.stringify(payload);
     const encryptedBody = encryptPayload(subscription.p256dh, subscription.auth, payloadStr);
     const jwt3 = createVapidJwt(subscription.endpoint);
-    const vapidPublicKey = getVapidPublicKey();
+    const vapidPublicKey2 = getVapidPublicKey();
     const parsedUrl = new import_url.URL(subscription.endpoint);
     const isHttps = parsedUrl.protocol === "https:";
     const requestFn = isHttps ? import_https.default.request : import_http.default.request;
@@ -74210,7 +74245,7 @@ async function sendWebPush(subscription, payload) {
             "Content-Length": encryptedBody.length,
             TTL: "86400",
             Urgency: "high",
-            Authorization: `vapid t=${jwt3}, k=${vapidPublicKey}`
+            Authorization: `vapid t=${jwt3}, k=${vapidPublicKey2}`
           },
           timeout: 1e4
         },
@@ -75979,7 +76014,7 @@ var requests_routes_default = router3;
 
 // src/modules/bookings/bookings.routes.ts
 var import_express4 = __toESM(require_express2());
-var import_crypto3 = __toESM(require("crypto"));
+var import_crypto4 = __toESM(require("crypto"));
 
 // src/modules/notifications/reminder.scheduler.ts
 var lastPurgeDate = "";
@@ -76173,14 +76208,619 @@ async function opportunisticReminderCheck() {
   });
 }
 
-// src/modules/bookings/bookings.routes.ts
-var router4 = (0, import_express4.Router)();
+// src/modules/bookings/booking.service.ts
+var import_crypto3 = __toESM(require("crypto"));
+var BookingServiceError = class extends Error {
+  code;
+  statusCode;
+  constructor(code, message2, statusCode = 400) {
+    super(message2);
+    this.name = "BookingServiceError";
+    this.code = code;
+    this.statusCode = statusCode;
+  }
+};
 function sanitizeTzOffset(tzOffsetMinutes) {
   if (typeof tzOffsetMinutes === "number" && !isNaN(tzOffsetMinutes) && tzOffsetMinutes >= -840 && tzOffsetMinutes <= 720) {
     return tzOffsetMinutes;
   }
   return -330;
 }
+function parseToUtcTimestamp(dateStr, timeStr, tzOffsetMinutes) {
+  const [year, month, day] = dateStr.slice(0, 10).split("-").map(Number);
+  const cleanTime = timeStr && timeStr.trim() && timeStr.slice(0, 5) !== "00:00" ? timeStr.slice(0, 5) : "10:00";
+  const [hour, minute] = cleanTime.split(":").map(Number);
+  const effectiveOffset = sanitizeTzOffset(tzOffsetMinutes);
+  const localUtcMs = Date.UTC(year, (month || 1) - 1, day || 1, hour || 0, minute || 0, 0);
+  return localUtcMs + effectiveOffset * 6e4;
+}
+async function findBookingOverlap(executor, params) {
+  const {
+    itemId,
+    startDate,
+    endDate,
+    startTime = "10:00",
+    endTime = "18:00",
+    tzOffsetMinutes,
+    excludeBookingId
+  } = params;
+  const sqlParams = [itemId, startDate, endDate];
+  let excludeClause = "";
+  if (excludeBookingId) {
+    sqlParams.push(excludeBookingId);
+    excludeClause = `AND id != $${sqlParams.length}`;
+  }
+  const conflictRes = await executor.query(
+    `SELECT id,
+            TO_CHAR(start_date, 'YYYY-MM-DD') AS start_date,
+            TO_CHAR(COALESCE(end_date, (start_date + ((GREATEST(duration_days, 1) - 1) || ' days')::interval)::date), 'YYYY-MM-DD') AS end_date,
+            start_time,
+            end_time
+     FROM bookings
+     WHERE item_id = $1
+       ${excludeClause}
+       AND status IN ('ACCEPTED', 'HANDED_OVER')
+       AND (
+         start_date <= $3::date
+         AND COALESCE(end_date, (start_date + ((GREATEST(duration_days, 1) - 1) || ' days')::interval)::date) >= $2::date
+       )`,
+    sqlParams
+  );
+  const tzOffset = sanitizeTzOffset(tzOffsetMinutes);
+  const reqStartTs = parseToUtcTimestamp(startDate, startTime, tzOffset);
+  const reqEndTs = parseToUtcTimestamp(endDate, endTime, tzOffset);
+  for (const c of conflictRes.rows) {
+    const cStartTs = parseToUtcTimestamp(c.start_date, c.start_time || "10:00", tzOffset);
+    const cEndTs = parseToUtcTimestamp(c.end_date || c.start_date, c.end_time || "18:00", tzOffset);
+    if (reqStartTs < cEndTs && cStartTs < reqEndTs) {
+      return c;
+    }
+  }
+  return null;
+}
+function redactBookingCodes(bookingRow, viewerId, viewerIds) {
+  const safe = { ...bookingRow };
+  const ids = viewerIds && viewerIds.length > 0 ? viewerIds : [viewerId];
+  const isBorrower = ids.includes(String(safe.borrower_id));
+  const isLender = ids.includes(String(safe.lender_id));
+  if (!isBorrower) {
+    delete safe.pickup_code;
+  } else if (safe.status === "ACCEPTED" && safe.pickup_code) {
+    const sDate = safe.start_date_str || safe.start_date;
+    const sTime = safe.start_time && safe.start_time.trim() && safe.start_time.slice(0, 5) !== "00:00" ? safe.start_time.slice(0, 5) : "10:00";
+    const startMs = parseToUtcTimestamp(String(sDate), sTime, -330);
+    if (Date.now() < startMs - 5 * 60 * 1e3) {
+      delete safe.pickup_code;
+    }
+  }
+  if (!isLender) {
+    delete safe.return_code;
+  }
+  return safe;
+}
+async function acceptBooking(params) {
+  const {
+    bookingId,
+    actorUserId,
+    actorIds,
+    isAdmin,
+    tzOffsetMinutes,
+    sourceMessageId,
+    originalProposalData,
+    systemMessageRecipientId,
+    notificationRecipientId,
+    fromChatProposal = false
+  } = params;
+  const bookingRes = await query(
+    `SELECT b.*,
+            TO_CHAR(b.start_date, 'YYYY-MM-DD') AS start_date_str,
+            TO_CHAR(COALESCE(b.end_date, (b.start_date + ((GREATEST(b.duration_days, 1) - 1) || ' days')::interval)::date), 'YYYY-MM-DD') AS end_date_str,
+            COALESCE(i.title, 'Rented Gear') AS item_title,
+            i.image_urls AS item_images,
+            COALESCE(b.lender_id, i.owner_id) AS lender_id,
+            i.owner_id AS item_owner_id,
+            lender.name AS lender_name,
+            borrower.name AS borrower_name
+     FROM bookings b
+     LEFT JOIN items i ON b.item_id = i.id
+     LEFT JOIN users lender ON (
+       b.lender_id = lender.id::text OR b.lender_id = lender.firebase_uid OR
+       i.owner_id = lender.id::text OR i.owner_id = lender.firebase_uid
+     )
+     LEFT JOIN users borrower ON (b.borrower_id = borrower.id::text OR b.borrower_id = borrower.firebase_uid)
+     WHERE b.id = $1`,
+    [bookingId]
+  );
+  if (bookingRes.rows.length === 0) {
+    throw new BookingServiceError("NOT_FOUND", "Booking not found", 404);
+  }
+  const booking = bookingRes.rows[0];
+  const isLender = actorIds.includes(String(booking.lender_id)) || actorIds.includes(String(booking.item_owner_id));
+  if (!isLender && !isAdmin) {
+    throw new BookingServiceError(
+      "FORBIDDEN",
+      fromChatProposal ? "Only the booking lender can accept this rental request." : "Only the gear owner can accept or reject proposals",
+      403
+    );
+  }
+  if (booking.status !== "PENDING") {
+    throw new BookingServiceError(
+      "BAD_REQUEST",
+      `Cannot accept ${fromChatProposal ? "request" : "booking"}. Current status is ${booking.status}.`,
+      400
+    );
+  }
+  const sDate = booking.start_date_str || booking.start_date;
+  const eDate = booking.end_date_str || booking.end_date;
+  const tzOffset = sanitizeTzOffset(tzOffsetMinutes);
+  const startTimestamp = parseToUtcTimestamp(sDate, booking.start_time || "10:00", tzOffset);
+  if (startTimestamp < Date.now()) {
+    throw new BookingServiceError(
+      "BAD_REQUEST",
+      fromChatProposal ? "This booking request cannot be accepted because its scheduled pickup time has already passed." : "This booking request cannot be accepted because its scheduled pickup time has already passed. Please ask the renter to send a request for upcoming dates.",
+      400
+    );
+  }
+  const client = await pool.connect();
+  let updatedBooking;
+  let updatedProposal;
+  let conflictingPendingList = [];
+  const itemTitle = booking.item_title || originalProposalData?.item_title || "Item";
+  try {
+    await client.query("BEGIN");
+    await client.query("SELECT id FROM items WHERE id = $1 FOR UPDATE", [booking.item_id]);
+    const lockRes = await client.query("SELECT id, status FROM bookings WHERE id = $1 FOR UPDATE", [bookingId]);
+    if (lockRes.rows.length === 0 || lockRes.rows[0].status !== "PENDING") {
+      await client.query("ROLLBACK");
+      throw new BookingServiceError(
+        "CONFLICT",
+        fromChatProposal ? "This booking request is no longer pending or has already been updated." : "Booking has already been accepted, rejected, or cancelled.",
+        409
+      );
+    }
+    if (sourceMessageId) {
+      await client.query("SELECT id, proposal_data FROM messages WHERE id = $1 FOR UPDATE", [sourceMessageId]);
+    }
+    const actualConflict = await findBookingOverlap(client, {
+      itemId: booking.item_id,
+      startDate: sDate,
+      endDate: eDate,
+      startTime: booking.start_time || "10:00",
+      endTime: booking.end_time || "18:00",
+      tzOffsetMinutes: tzOffset,
+      excludeBookingId: bookingId
+    });
+    if (actualConflict) {
+      await client.query("ROLLBACK");
+      throw new BookingServiceError(
+        "CONFLICT",
+        `Cannot accept ${fromChatProposal ? "proposal" : "booking"}: This item is already booked from ${actualConflict.start_date} ${actualConflict.start_time || "10:00"} to ${actualConflict.end_date} ${actualConflict.end_time || "18:00"}.`,
+        409
+      );
+    }
+    const conflictingPendingRes = await client.query(
+      `SELECT id, borrower_id,
+              TO_CHAR(start_date, 'YYYY-MM-DD') AS start_date,
+              TO_CHAR(COALESCE(end_date, (start_date + ((GREATEST(duration_days, 1) - 1) || ' days')::interval)::date), 'YYYY-MM-DD') AS end_date,
+              start_time, end_time
+       FROM bookings
+       WHERE item_id = $1
+         AND id != $2
+         AND status = 'PENDING'
+         AND (
+           start_date <= $4::date
+           AND COALESCE(end_date, (start_date + ((GREATEST(duration_days, 1) - 1) || ' days')::interval)::date) >= $3::date
+         )`,
+      [booking.item_id, bookingId, sDate, eDate]
+    );
+    const reqStartTs = parseToUtcTimestamp(sDate, booking.start_time || "10:00", tzOffset);
+    const reqEndTs = parseToUtcTimestamp(eDate, booking.end_time || "18:00", tzOffset);
+    conflictingPendingList = conflictingPendingRes.rows.filter((cp) => {
+      const cpStartTs = parseToUtcTimestamp(cp.start_date, cp.start_time || "10:00", tzOffset);
+      const cpEndTs = parseToUtcTimestamp(cp.end_date || cp.start_date, cp.end_time || "18:00", tzOffset);
+      return reqStartTs < cpEndTs && cpStartTs < reqEndTs;
+    });
+    for (const conflicting of conflictingPendingList) {
+      await client.query(
+        `UPDATE bookings SET status = 'CANCELLED', updated_at = CURRENT_TIMESTAMP WHERE id = $1`,
+        [conflicting.id]
+      );
+      await client.query(
+        `UPDATE messages
+         SET proposal_data = jsonb_set(COALESCE(proposal_data, '{}'::jsonb), '{status}', '"CANCELLED"'::jsonb)
+         WHERE booking_id = $1 OR (proposal_data->>'booking_id' = $1::text)`,
+        [conflicting.id]
+      ).catch(() => {
+      });
+    }
+    const pickupCode = booking.pickup_code || import_crypto3.default.randomInt(1e5, 1e6).toString();
+    const updateRes = await client.query(
+      `UPDATE bookings
+       SET status = 'ACCEPTED',
+           pickup_code = COALESCE(pickup_code, $1),
+           return_code = NULL,
+           updated_at = CURRENT_TIMESTAMP
+       WHERE id = $2 AND status = 'PENDING'
+       RETURNING *`,
+      [pickupCode, bookingId]
+    );
+    if (updateRes.rows.length === 0) {
+      await client.query("ROLLBACK");
+      throw new BookingServiceError("CONFLICT", "Booking has already been updated or processed.", 409);
+    }
+    updatedBooking = updateRes.rows[0];
+    await client.query(
+      `UPDATE items SET status = 'AVAILABLE' WHERE id = $1 AND COALESCE(is_deleted, false) = false AND status != 'UNAVAILABLE'`,
+      [booking.item_id]
+    );
+    if (sourceMessageId && originalProposalData) {
+      updatedProposal = {
+        ...originalProposalData,
+        status: "ACCEPTED",
+        accepted_at: (/* @__PURE__ */ new Date()).toISOString()
+      };
+      await client.query(`UPDATE messages SET proposal_data = $1 WHERE id = $2`, [
+        JSON.stringify(updatedProposal),
+        sourceMessageId
+      ]);
+    }
+    await client.query(
+      `UPDATE messages
+       SET proposal_data = jsonb_set(COALESCE(proposal_data, '{}'::jsonb), '{status}', '"ACCEPTED"'::jsonb)
+       WHERE (booking_id = $1 OR (proposal_data->>'booking_id' = $1::text))
+         ${sourceMessageId ? "AND id != $2" : ""}`,
+      sourceMessageId ? [bookingId, sourceMessageId] : [bookingId]
+    ).catch(() => {
+    });
+    const totalPrice = updatedBooking.total_price || originalProposalData?.total_price || 0;
+    const priceDisplay = Number(totalPrice) === 0 ? "Free" : `\u20B9${totalPrice}`;
+    const sysMsgContent = fromChatProposal ? `Request Accepted. Confirmed booking for "${itemTitle}" (${priceDisplay}). Handover is now live in Bookings.` : "Proposal accepted. Meet at the designated place for pickup. Verify handoff with the 6-digit code.";
+    await client.query(
+      `INSERT INTO messages (booking_id, sender_id, receiver_id, content, message_type)
+       VALUES ($1, $2, $3, $4, 'SYSTEM')`,
+      [
+        bookingId,
+        fromChatProposal ? actorUserId : booking.lender_id,
+        systemMessageRecipientId || booking.borrower_id,
+        sysMsgContent
+      ]
+    ).catch(() => {
+    });
+    await client.query("COMMIT");
+  } catch (err) {
+    await client.query("ROLLBACK").catch(() => {
+    });
+    throw err;
+  } finally {
+    client.release();
+  }
+  for (const conflicting of conflictingPendingList) {
+    createNotification({
+      userId: conflicting.borrower_id,
+      bookingId: conflicting.id,
+      referenceId: conflicting.id,
+      referenceType: "BOOKING",
+      type: "BOOKING_CANCELLED",
+      title: "Request Auto-Cancelled",
+      body: `Your rental request for "${itemTitle}" was cancelled because the owner accepted another booking for those dates.`
+    }).catch(() => {
+    });
+  }
+  createNotification({
+    userId: notificationRecipientId || booking.borrower_id,
+    senderId: fromChatProposal ? actorUserId : booking.lender_id,
+    bookingId,
+    referenceId: bookingId,
+    referenceType: "BOOKING",
+    type: "BOOKING_ACCEPTED",
+    title: fromChatProposal ? "Rental Request Accepted" : "Rental Accepted",
+    body: fromChatProposal ? `Your request for "${itemTitle}" was accepted. Handover is now active in Bookings.` : `${booking.lender_name} accepted your request for "${itemTitle}".`
+  }).catch(() => {
+  });
+  const safeBooking = redactBookingCodes(updatedBooking, actorUserId, actorIds);
+  if (fromChatProposal) {
+    delete safeBooking.pickup_code;
+    delete safeBooking.return_code;
+  }
+  let safeProposal;
+  if (updatedProposal) {
+    safeProposal = { ...updatedProposal };
+    delete safeProposal.pickup_code;
+    delete safeProposal.return_code;
+  }
+  return { booking: updatedBooking, safeBooking, updatedProposal, safeProposal };
+}
+async function updateBookingDecision(params) {
+  const {
+    bookingId,
+    decision,
+    actorUserId,
+    actorIds,
+    isAdmin,
+    sourceMessageId,
+    originalProposalData,
+    messageSenderId,
+    messageReceiverId
+  } = params;
+  const bookingRes = await query(
+    `SELECT b.*,
+            TO_CHAR(b.start_date, 'YYYY-MM-DD') AS start_date_str,
+            TO_CHAR(COALESCE(b.end_date, (b.start_date + ((GREATEST(b.duration_days, 1) - 1) || ' days')::interval)::date), 'YYYY-MM-DD') AS end_date_str,
+            COALESCE(i.title, 'Rented Gear') AS item_title,
+            COALESCE(b.lender_id, i.owner_id) AS lender_id,
+            i.owner_id AS item_owner_id,
+            lender.name AS lender_name,
+            borrower.name AS borrower_name
+     FROM bookings b
+     LEFT JOIN items i ON b.item_id = i.id
+     LEFT JOIN users lender ON (
+       b.lender_id = lender.id::text OR b.lender_id = lender.firebase_uid OR
+       i.owner_id = lender.id::text OR i.owner_id = lender.firebase_uid
+     )
+     LEFT JOIN users borrower ON (b.borrower_id = borrower.id::text OR b.borrower_id = borrower.firebase_uid)
+     WHERE b.id = $1`,
+    [bookingId]
+  );
+  if (bookingRes.rows.length === 0) {
+    throw new BookingServiceError("NOT_FOUND", "Booking not found", 404);
+  }
+  const booking = bookingRes.rows[0];
+  const isLender = actorIds.includes(String(booking.lender_id)) || actorIds.includes(String(booking.item_owner_id));
+  const isBorrower = actorIds.includes(String(booking.borrower_id));
+  if (!isLender && !isBorrower && !isAdmin) {
+    throw new BookingServiceError("FORBIDDEN", "Permission denied", 403);
+  }
+  if (decision === "REJECTED") {
+    if (!isLender && !isAdmin) {
+      throw new BookingServiceError("FORBIDDEN", "Only the gear owner can accept or reject proposals", 403);
+    }
+    if (booking.status !== "PENDING") {
+      throw new BookingServiceError("BAD_REQUEST", `Cannot reject booking. Current status is ${booking.status}.`, 400);
+    }
+  } else {
+    if (booking.status === "HANDED_OVER" || booking.status === "COMPLETED") {
+      throw new BookingServiceError(
+        "BAD_REQUEST",
+        "Cancellation is not allowed after pickup handover verification. The rental is actively in use from Stage 3 onwards.",
+        400
+      );
+    }
+    if (booking.status !== "PENDING" && booking.status !== "ACCEPTED") {
+      throw new BookingServiceError(
+        "BAD_REQUEST",
+        `Cannot cancel booking with current status "${booking.status}". Cancellation is only allowed before handover.`,
+        400
+      );
+    }
+  }
+  const allowedStatuses = decision === "REJECTED" ? ["PENDING"] : ["PENDING", "ACCEPTED"];
+  const updateRes = await query(
+    `UPDATE bookings
+     SET status = $1,
+         updated_at = CURRENT_TIMESTAMP
+     WHERE id = $2 AND status = ANY($3::booking_status[])
+     RETURNING *`,
+    [decision, bookingId, allowedStatuses]
+  );
+  if (updateRes.rows.length === 0) {
+    throw new BookingServiceError(
+      "CONFLICT",
+      decision === "REJECTED" ? "Booking has already been updated or processed." : "Booking cannot be cancelled because its status has already progressed.",
+      409
+    );
+  }
+  const updatedBooking = updateRes.rows[0];
+  await query(
+    `UPDATE items SET status = 'AVAILABLE' WHERE id = $1 AND COALESCE(is_deleted, false) = false AND status != 'UNAVAILABLE'`,
+    [booking.item_id]
+  );
+  const proposalStatus = decision === "REJECTED" ? "DECLINED" : "CANCELLED";
+  let updatedProposal;
+  if (sourceMessageId && originalProposalData) {
+    updatedProposal = { ...originalProposalData, status: proposalStatus };
+    await query(`UPDATE messages SET proposal_data = $1 WHERE id = $2`, [
+      JSON.stringify(updatedProposal),
+      sourceMessageId
+    ]).catch(() => {
+    });
+  }
+  await query(
+    `UPDATE messages
+     SET proposal_data = jsonb_set(COALESCE(proposal_data, '{}'::jsonb), '{status}', $2::jsonb)
+     WHERE booking_id = $1 OR (proposal_data->>'booking_id' = $1::text)`,
+    [bookingId, JSON.stringify(proposalStatus)]
+  ).catch(() => {
+  });
+  const itemTitle = booking.item_title || originalProposalData?.item_title || originalProposalData?.title || "Item";
+  if (sourceMessageId) {
+    const notificationRecipientId = isLender ? messageSenderId || booking.borrower_id : messageReceiverId || booking.lender_id;
+    const statusActionText = isLender ? "was declined" : "was cancelled by the sender";
+    await query(
+      `INSERT INTO messages (booking_id, sender_id, receiver_id, content, message_type)
+       VALUES ($1, $2, $3, $4, 'SYSTEM')`,
+      [bookingId, actorUserId, notificationRecipientId, `Rental request for "${itemTitle}" ${statusActionText}.`]
+    ).catch(() => {
+    });
+    createNotification({
+      userId: notificationRecipientId,
+      senderId: actorUserId,
+      type: isLender ? "BOOKING_REJECTED" : "BOOKING_CANCELLED",
+      title: isLender ? "Rental Request Declined" : "Rental Request Cancelled",
+      body: `Your request for "${itemTitle}" ${statusActionText}.`,
+      referenceId: bookingId,
+      referenceType: "BOOKING",
+      bookingId
+    }).catch(() => {
+    });
+  } else if (decision === "REJECTED") {
+    createNotification({
+      userId: booking.borrower_id,
+      senderId: booking.lender_id,
+      bookingId,
+      referenceId: bookingId,
+      referenceType: "BOOKING",
+      type: "BOOKING_REJECTED",
+      title: "Rental Request Declined",
+      body: `${booking.lender_name} declined your request for "${itemTitle}".`
+    }).catch(() => {
+    });
+  } else {
+    const otherPartyId = isBorrower ? booking.lender_id : booking.borrower_id;
+    const actorName = isBorrower ? booking.borrower_name || "Borrower" : booking.lender_name || "Owner";
+    createNotification({
+      userId: otherPartyId,
+      senderId: actorUserId,
+      bookingId,
+      referenceId: bookingId,
+      referenceType: "BOOKING",
+      type: "BOOKING_CANCELLED",
+      title: "Rental Cancelled",
+      body: `${actorName} cancelled the rental for "${itemTitle}".`
+    }).catch(() => {
+    });
+  }
+  return {
+    booking: updatedBooking,
+    safeBooking: redactBookingCodes(updatedBooking, actorUserId, actorIds),
+    updatedProposal
+  };
+}
+var lastBookingsExpirationRun = 0;
+async function checkAndAutoCancelExpiredBookings(force = false) {
+  const now = Date.now();
+  if (!force && now - lastBookingsExpirationRun < 60 * 1e3) return;
+  lastBookingsExpirationRun = now;
+  try {
+    const expiredRes = await query(`
+      SELECT b.id, b.item_id, b.borrower_id, b.lender_id, b.status,
+             TO_CHAR(b.start_date, 'YYYY-MM-DD') AS start_date_str,
+             TO_CHAR(COALESCE(b.end_date, (b.start_date + ((GREATEST(b.duration_days, 1) - 1) || ' days')::interval)::date), 'YYYY-MM-DD') AS end_date_str,
+             b.start_time, b.end_time, i.title AS item_title,
+             lender.name AS lender_name, borrower.name AS borrower_name,
+             (m.proposal_data->>'timezone_offset_minutes')::numeric AS tz_offset
+      FROM bookings b
+      LEFT JOIN items i ON b.item_id = i.id
+      LEFT JOIN users lender ON (i.owner_id = lender.id::text OR i.owner_id = lender.firebase_uid)
+      LEFT JOIN users borrower ON (b.borrower_id = borrower.id::text OR b.borrower_id = borrower.firebase_uid)
+      LEFT JOIN messages m ON (m.booking_id = b.id AND m.message_type = 'PROPOSAL')
+      WHERE (b.status = 'ACCEPTED' AND b.handed_over_at IS NULL)
+         OR (b.status = 'PENDING')
+    `);
+    const currentTs = Date.now();
+    for (const row of expiredRes.rows) {
+      const sDate = row.start_date_str;
+      if (!sDate) continue;
+      const sTime = row.start_time && row.start_time.trim() && row.start_time.slice(0, 5) !== "00:00" ? row.start_time.slice(0, 5) : "10:00";
+      const tz = row.tz_offset !== null && row.tz_offset !== void 0 && !isNaN(Number(row.tz_offset)) ? Number(row.tz_offset) : -330;
+      const startTimestamp = parseToUtcTimestamp(sDate, sTime, tz);
+      const eDate = row.end_date_str || sDate;
+      const eTime = row.end_time && row.end_time.trim() && row.end_time.slice(0, 5) !== "00:00" ? row.end_time.slice(0, 5) : "18:00";
+      const endTimestamp = parseToUtcTimestamp(eDate, eTime, tz);
+      if (row.status === "PENDING" && currentTs > endTimestamp) {
+        await query(
+          `UPDATE bookings SET status = 'CANCELLED', updated_at = CURRENT_TIMESTAMP WHERE id = $1 AND status = 'PENDING'`,
+          [row.id]
+        );
+        await query(
+          `UPDATE items SET status = 'AVAILABLE' WHERE id = $1 AND COALESCE(is_deleted, false) = false AND status != 'UNAVAILABLE'`,
+          [row.item_id]
+        );
+        await query(
+          `UPDATE messages
+           SET proposal_data = jsonb_set(COALESCE(proposal_data, '{}'::jsonb), '{status}', '"CANCELLED"'::jsonb)
+           WHERE booking_id = $1 OR (proposal_data->>'booking_id' = $1::text)`,
+          [row.id]
+        ).catch(() => {
+        });
+        await query(
+          `INSERT INTO messages (booking_id, sender_id, receiver_id, content, message_type)
+           VALUES ($1, $2, $3, 'Rental request automatically cancelled because the scheduled rental period ended without being accepted.', 'SYSTEM')`,
+          [row.id, row.lender_id, row.borrower_id]
+        ).catch(() => {
+        });
+        await createNotification({
+          userId: row.borrower_id,
+          bookingId: row.id,
+          referenceId: row.id,
+          referenceType: "BOOKING",
+          type: "BOOKING_CANCELLED",
+          title: "Request Expired",
+          body: `Your rental request for "${row.item_title}" was closed because its rental period ended without confirmation.`
+        }).catch(() => {
+        });
+        await createNotification({
+          userId: row.lender_id,
+          bookingId: row.id,
+          referenceId: row.id,
+          referenceType: "BOOKING",
+          type: "BOOKING_CANCELLED",
+          title: "Request Expired",
+          body: `Rental request for "${row.item_title}" expired because the rental period ended.`
+        }).catch(() => {
+        });
+        continue;
+      }
+      const pickupCutoff = Math.max(startTimestamp + 24 * 60 * 60 * 1e3, endTimestamp);
+      if (row.status === "ACCEPTED" && currentTs > pickupCutoff) {
+        await query(
+          `UPDATE bookings SET status = 'CANCELLED', updated_at = CURRENT_TIMESTAMP WHERE id = $1 AND status = 'ACCEPTED' AND handed_over_at IS NULL`,
+          [row.id]
+        );
+        await query(
+          `UPDATE items SET status = 'AVAILABLE' WHERE id = $1 AND COALESCE(is_deleted, false) = false AND status != 'UNAVAILABLE'`,
+          [row.item_id]
+        );
+        await query(
+          `UPDATE messages
+           SET proposal_data = jsonb_set(COALESCE(proposal_data, '{}'::jsonb), '{status}', '"CANCELLED"'::jsonb)
+           WHERE booking_id = $1 OR (proposal_data->>'booking_id' = $1::text)`,
+          [row.id]
+        ).catch(() => {
+        });
+        await query(
+          `INSERT INTO messages (booking_id, sender_id, receiver_id, content, message_type)
+           VALUES ($1, $2, $3, 'Rental request automatically cancelled because the pickup handover code was not verified within 1 hour of the scheduled start time.', 'SYSTEM')`,
+          [row.id, row.lender_id, row.borrower_id]
+        ).catch(() => {
+        });
+        await createNotification({
+          userId: row.borrower_id,
+          bookingId: row.id,
+          referenceId: row.id,
+          referenceType: "BOOKING",
+          type: "BOOKING_CANCELLED",
+          title: "Rental Auto-Cancelled",
+          body: `Rental for "${row.item_title}" was automatically cancelled because the pickup code was not verified within 1 hour of the pickup start time.`
+        }).catch(() => {
+        });
+        await createNotification({
+          userId: row.lender_id,
+          bookingId: row.id,
+          referenceId: row.id,
+          referenceType: "BOOKING",
+          type: "BOOKING_CANCELLED",
+          title: "Rental Auto-Cancelled",
+          body: `Rental for "${row.item_title}" was automatically cancelled because the pickup code was not verified within 1 hour of the pickup start time.`
+        }).catch(() => {
+        });
+      }
+    }
+  } catch (err) {
+    console.warn("checkAndAutoCancelExpiredBookings notice:", err);
+  }
+}
+var BookingService = {
+  acceptBooking,
+  updateBookingDecision,
+  checkAndAutoCancelExpiredBookings,
+  findOverlap: findBookingOverlap,
+  redactBookingCodes,
+  parseToUtcTimestamp,
+  sanitizeTzOffset
+};
+
+// src/modules/bookings/bookings.routes.ts
+var router4 = (0, import_express4.Router)();
 var memoryLockouts = /* @__PURE__ */ new Map();
 async function checkCodeLockout(key) {
   try {
@@ -76270,144 +76910,6 @@ var verifyCodeSchema = external_exports.object({
   code: external_exports.string().length(6, "Verification code must be exactly 6 digits"),
   timezone_offset_minutes: external_exports.number().int().min(-840).max(720).optional()
 });
-function parseToUtcTimestamp(dateStr, timeStr, tzOffsetMinutes) {
-  const [year, month, day] = dateStr.slice(0, 10).split("-").map(Number);
-  const cleanTime = timeStr && timeStr.trim() && timeStr.slice(0, 5) !== "00:00" ? timeStr.slice(0, 5) : "10:00";
-  const [hour, minute] = cleanTime.split(":").map(Number);
-  const effectiveOffset = sanitizeTzOffset(tzOffsetMinutes);
-  const localUtcMs = Date.UTC(year, (month || 1) - 1, day || 1, hour || 0, minute || 0, 0);
-  return localUtcMs + effectiveOffset * 6e4;
-}
-var lastBookingsExpirationRun = 0;
-async function checkAndAutoCancelExpiredBookings(force = false) {
-  const now = Date.now();
-  if (!force && now - lastBookingsExpirationRun < 60 * 1e3) return;
-  lastBookingsExpirationRun = now;
-  try {
-    const expiredRes = await query(`
-      SELECT b.id, b.item_id, b.borrower_id, b.lender_id, b.status,
-             TO_CHAR(b.start_date, 'YYYY-MM-DD') AS start_date_str, 
-             TO_CHAR(COALESCE(b.end_date, (b.start_date + ((GREATEST(b.duration_days, 1) - 1) || ' days')::interval)::date), 'YYYY-MM-DD') AS end_date_str,
-             b.start_time, b.end_time, i.title AS item_title,
-             lender.name AS lender_name, borrower.name AS borrower_name,
-             (m.proposal_data->>'timezone_offset_minutes')::numeric AS tz_offset
-      FROM bookings b
-      LEFT JOIN items i ON b.item_id = i.id
-      LEFT JOIN users lender ON (i.owner_id = lender.id::text OR i.owner_id = lender.firebase_uid)
-      LEFT JOIN users borrower ON (b.borrower_id = borrower.id::text OR b.borrower_id = borrower.firebase_uid)
-      LEFT JOIN messages m ON (m.booking_id = b.id AND m.message_type = 'PROPOSAL')
-      WHERE (b.status = 'ACCEPTED' AND b.handed_over_at IS NULL)
-         OR (b.status = 'PENDING')
-    `);
-    const now2 = Date.now();
-    for (const row of expiredRes.rows) {
-      const sDate = row.start_date_str;
-      if (!sDate) continue;
-      const sTime = row.start_time && row.start_time.trim() && row.start_time.slice(0, 5) !== "00:00" ? row.start_time.slice(0, 5) : "10:00";
-      const tz = row.tz_offset !== null && row.tz_offset !== void 0 && !isNaN(Number(row.tz_offset)) ? Number(row.tz_offset) : -330;
-      const startTimestamp = parseToUtcTimestamp(sDate, sTime, tz);
-      const eDate = row.end_date_str || sDate;
-      const eTime = row.end_time && row.end_time.trim() && row.end_time.slice(0, 5) !== "00:00" ? row.end_time.slice(0, 5) : "18:00";
-      const endTimestamp = parseToUtcTimestamp(eDate, eTime, tz);
-      if (row.status === "PENDING" && now2 > endTimestamp) {
-        await query(
-          `UPDATE bookings 
-           SET status = 'CANCELLED', updated_at = CURRENT_TIMESTAMP 
-           WHERE id = $1 AND status = 'PENDING'`,
-          [row.id]
-        );
-        await query(`UPDATE items SET status = 'AVAILABLE' WHERE id = $1 AND COALESCE(is_deleted, false) = false AND status != 'UNAVAILABLE'`, [row.item_id]);
-        await query(
-          `UPDATE messages 
-           SET proposal_data = jsonb_set(
-             COALESCE(proposal_data, '{}'::jsonb),
-             '{status}',
-             '"CANCELLED"'::jsonb
-           )
-           WHERE booking_id = $1 OR (proposal_data->>'booking_id' = $1::text)`,
-          [row.id]
-        ).catch(() => {
-        });
-        await query(
-          `INSERT INTO messages (booking_id, sender_id, receiver_id, content, message_type)
-           VALUES ($1, $2, $3, 'Rental request automatically cancelled because the scheduled rental period ended without being accepted.', 'SYSTEM')`,
-          [row.id, row.lender_id, row.borrower_id]
-        ).catch(() => {
-        });
-        await createNotification({
-          userId: row.borrower_id,
-          bookingId: row.id,
-          referenceId: row.id,
-          referenceType: "BOOKING",
-          type: "BOOKING_CANCELLED",
-          title: "Request Expired",
-          body: `Your rental request for "${row.item_title}" was closed because its rental period ended without confirmation.`
-        }).catch(() => {
-        });
-        await createNotification({
-          userId: row.lender_id,
-          bookingId: row.id,
-          referenceId: row.id,
-          referenceType: "BOOKING",
-          type: "BOOKING_CANCELLED",
-          title: "Request Expired",
-          body: `Rental request for "${row.item_title}" expired because the rental period ended.`
-        }).catch(() => {
-        });
-        continue;
-      }
-      const pickupCutoff = Math.max(startTimestamp + 24 * 60 * 60 * 1e3, endTimestamp);
-      if (row.status === "ACCEPTED" && now2 > pickupCutoff) {
-        await query(
-          `UPDATE bookings 
-           SET status = 'CANCELLED', updated_at = CURRENT_TIMESTAMP 
-           WHERE id = $1 AND status = 'ACCEPTED' AND handed_over_at IS NULL`,
-          [row.id]
-        );
-        await query(`UPDATE items SET status = 'AVAILABLE' WHERE id = $1 AND COALESCE(is_deleted, false) = false AND status != 'UNAVAILABLE'`, [row.item_id]);
-        await query(
-          `UPDATE messages 
-           SET proposal_data = jsonb_set(
-             COALESCE(proposal_data, '{}'::jsonb),
-             '{status}',
-             '"CANCELLED"'::jsonb
-           )
-           WHERE booking_id = $1 OR (proposal_data->>'booking_id' = $1::text)`,
-          [row.id]
-        ).catch(() => {
-        });
-        await query(
-          `INSERT INTO messages (booking_id, sender_id, receiver_id, content, message_type)
-           VALUES ($1, $2, $3, 'Rental request automatically cancelled because the pickup handover code was not verified within 1 hour of the scheduled start time.', 'SYSTEM')`,
-          [row.id, row.lender_id, row.borrower_id]
-        ).catch(() => {
-        });
-        await createNotification({
-          userId: row.borrower_id,
-          bookingId: row.id,
-          referenceId: row.id,
-          referenceType: "BOOKING",
-          type: "BOOKING_CANCELLED",
-          title: "Rental Auto-Cancelled",
-          body: `Rental for "${row.item_title}" was automatically cancelled because the pickup code was not verified within 1 hour of the pickup start time.`
-        }).catch(() => {
-        });
-        await createNotification({
-          userId: row.lender_id,
-          bookingId: row.id,
-          referenceId: row.id,
-          referenceType: "BOOKING",
-          type: "BOOKING_CANCELLED",
-          title: "Rental Auto-Cancelled",
-          body: `Rental for "${row.item_title}" was automatically cancelled because the pickup code was not verified within 1 hour of the pickup start time.`
-        }).catch(() => {
-        });
-      }
-    }
-  } catch (err) {
-    console.warn("checkAndAutoCancelExpiredBookings notice:", err);
-  }
-}
 var submitReviewSchema = external_exports.object({
   rating: external_exports.number().int().min(1, "Rating must be between 1 and 5 stars").max(5, "Rating must be between 1 and 5 stars"),
   comment: external_exports.string().max(1e3, "Comment cannot exceed 1000 characters").optional().default(""),
@@ -76505,35 +77007,21 @@ router4.post("/", authMiddleware, async (req, res, next) => {
         400
       );
     }
-    const overlapRes = await query(
-      `SELECT 
-        id, 
-        TO_CHAR(start_date, 'YYYY-MM-DD') AS start_date, 
-        TO_CHAR(COALESCE(end_date, (start_date + ((GREATEST(duration_days, 1) - 1) || ' days')::interval)::date), 'YYYY-MM-DD') AS end_date,
-        start_time,
-        end_time
-       FROM bookings 
-       WHERE item_id = $1 
-         AND status IN ('ACCEPTED', 'HANDED_OVER')
-         AND (
-           start_date <= $3::date 
-           AND COALESCE(end_date, (start_date + ((GREATEST(duration_days, 1) - 1) || ' days')::interval)::date) >= $2::date
-         )`,
-      [item.id, validated.start_date, finalEndDate]
-    );
-    const reqStartTs = parseToUtcTimestamp(validated.start_date, validated.start_time || "10:00", tzOffset);
-    const reqEndTs = parseToUtcTimestamp(finalEndDate, validated.end_time || "18:00", tzOffset);
-    for (const conflict of overlapRes.rows) {
-      const cStartTs = parseToUtcTimestamp(conflict.start_date, conflict.start_time || "10:00", tzOffset);
-      const cEndTs = parseToUtcTimestamp(conflict.end_date || conflict.start_date, conflict.end_time || "18:00", tzOffset);
-      if (reqStartTs < cEndTs && cStartTs < reqEndTs) {
-        return sendError(
-          res,
-          "CONFLICT",
-          `This product is unavailable from ${conflict.start_date} ${conflict.start_time || "10:00"} to ${conflict.end_date} ${conflict.end_time || "18:00"} because it is already reserved. Please pick different dates or hours on the calendar.`,
-          409
-        );
-      }
+    const conflict = await BookingService.findOverlap({ query }, {
+      itemId: item.id,
+      startDate: validated.start_date,
+      endDate: finalEndDate,
+      startTime: validated.start_time || "10:00",
+      endTime: validated.end_time || "18:00",
+      tzOffsetMinutes: tzOffset
+    });
+    if (conflict) {
+      return sendError(
+        res,
+        "CONFLICT",
+        `This product is unavailable from ${conflict.start_date} ${conflict.start_time || "10:00"} to ${conflict.end_date} ${conflict.end_time || "18:00"} because it is already reserved. Please pick different dates or hours on the calendar.`,
+        409
+      );
     }
     const itemRate = Number(item.price_per_day || 0);
     const wantsBorrowing = itemRate <= 0 ? true : validated.booking_type === "BORROW" || validated.is_borrowing === true;
@@ -76579,7 +77067,7 @@ router4.post("/", authMiddleware, async (req, res, next) => {
       pickupFee = Number(item.pickup_fee || 0);
     }
     const calculatedTotalPrice = baseCost + deliveryFee + pickupFee;
-    const pickupCode = import_crypto3.default.randomInt(1e5, 1e6).toString();
+    const pickupCode = import_crypto4.default.randomInt(1e5, 1e6).toString();
     const proposalData = {
       type: "RENTAL_REQUEST",
       item_id: item.id,
@@ -76942,322 +77430,39 @@ router4.patch("/:id/status", authMiddleware, async (req, res, next) => {
       await query(`UPDATE messages SET proposal_data = $1 WHERE id = $2`, [JSON.stringify(updatedProposal), msgId]);
       return sendSuccess(res, { id, status: targetStatus }, `Proposal ${targetStatus.toLowerCase()}`);
     }
-    const bookingRes = await query(
-      `SELECT b.*, 
-              TO_CHAR(b.start_date, 'YYYY-MM-DD') AS start_date_str,
-              TO_CHAR(COALESCE(b.end_date, (b.start_date + ((GREATEST(b.duration_days, 1) - 1) || ' days')::interval)::date), 'YYYY-MM-DD') AS end_date_str,
-              COALESCE(i.title, 'Rented Gear') AS item_title, 
-              COALESCE(b.lender_id, i.owner_id) AS lender_id, 
-              i.owner_id AS item_owner_id,
-              lender.name AS lender_name, borrower.name AS borrower_name
-       FROM bookings b
-       LEFT JOIN items i ON b.item_id = i.id
-       LEFT JOIN users lender ON (
-         b.lender_id = lender.id::text OR b.lender_id = lender.firebase_uid OR
-         i.owner_id = lender.id::text OR i.owner_id = lender.firebase_uid
-       )
-       LEFT JOIN users borrower ON (b.borrower_id = borrower.id::text OR b.borrower_id = borrower.firebase_uid)
-       WHERE b.id = $1`,
-      [id]
-    );
-    if (bookingRes.rows.length === 0) {
-      return sendError(res, "NOT_FOUND", "Booking not found", 404);
-    }
-    const booking = bookingRes.rows[0];
-    if (status === "ACCEPTED") {
-      if (booking.status !== "PENDING") {
-        return sendError(res, "BAD_REQUEST", `Cannot accept booking. Current status is ${booking.status}.`, 400);
-      }
-    } else if (status === "REJECTED") {
-      if (booking.status !== "PENDING") {
-        return sendError(res, "BAD_REQUEST", `Cannot reject booking. Current status is ${booking.status}.`, 400);
-      }
-    } else if (status === "CANCELLED") {
-      if (booking.status !== "PENDING" && booking.status !== "ACCEPTED") {
-        return sendError(
-          res,
-          "BAD_REQUEST",
-          `Cannot cancel booking with current status "${booking.status}". Cancellation is only allowed before handover.`,
-          400
-        );
-      }
-    } else {
-      return sendError(
-        res,
-        "BAD_REQUEST",
-        `Direct status updates to "${status}" are not allowed. Handover and completion require verified security codes and payment.`,
-        400
-      );
-    }
-    const myIds = await resolveUserIds(userId);
-    const isLender = myIds.includes(String(booking.lender_id)) || myIds.includes(String(booking.item_owner_id));
-    const isBorrower = myIds.includes(String(booking.borrower_id));
+    const myIds = await resolveUserIds(userId, req.user?.email);
     const isAdmin = req.user.role === "ADMIN";
-    if (!isLender && !isBorrower && !isAdmin) {
-      return sendError(res, "FORBIDDEN", "Permission denied", 403);
-    }
-    if (status === "ACCEPTED" || status === "REJECTED") {
-      if (!isLender && !isAdmin) {
-        return sendError(res, "FORBIDDEN", "Only the gear owner can accept or reject proposals", 403);
-      }
-    }
-    if (status === "CANCELLED") {
-      if (booking.status === "HANDED_OVER" || booking.status === "COMPLETED") {
-        return sendError(
-          res,
-          "BAD_REQUEST",
-          "Cancellation is not allowed after pickup handover verification. The rental is actively in use from Stage 3 onwards.",
-          400
-        );
-      }
-    }
-    const sDate = booking.start_date_str || booking.start_date;
-    const eDate = booking.end_date_str || booking.end_date;
-    let pickupCode = booking.pickup_code;
-    let updateRes;
-    let conflictingPendingList = [];
     if (status === "ACCEPTED") {
-      const tzOffset = sanitizeTzOffset(req.body.timezone_offset_minutes);
-      const startTimestamp = parseToUtcTimestamp(
-        sDate,
-        booking.start_time || "10:00",
-        tzOffset
-      );
-      if (startTimestamp < Date.now()) {
-        return sendError(
-          res,
-          "BAD_REQUEST",
-          "This booking request cannot be accepted because its scheduled pickup time has already passed. Please ask the renter to send a request for upcoming dates.",
-          400
-        );
-      }
-      const client = await pool.connect();
-      try {
-        await client.query("BEGIN");
-        await client.query("SELECT id FROM items WHERE id = $1 FOR UPDATE", [booking.item_id]);
-        const lockRes = await client.query("SELECT id, status FROM bookings WHERE id = $1 FOR UPDATE", [id]);
-        if (lockRes.rows.length === 0 || lockRes.rows[0].status !== "PENDING") {
-          await client.query("ROLLBACK");
-          return sendError(res, "CONFLICT", "Booking has already been accepted, rejected, or cancelled.", 409);
-        }
-        const conflictRes = await client.query(
-          `SELECT id, TO_CHAR(start_date, 'YYYY-MM-DD') AS start_date, 
-                  TO_CHAR(COALESCE(end_date, (start_date + ((GREATEST(duration_days, 1) - 1) || ' days')::interval)::date), 'YYYY-MM-DD') AS end_date,
-                  start_time, end_time
-           FROM bookings
-           WHERE item_id = $1
-             AND id != $2
-             AND status IN ('ACCEPTED', 'HANDED_OVER')
-             AND (
-               start_date <= $4::date
-               AND COALESCE(end_date, (start_date + ((GREATEST(duration_days, 1) - 1) || ' days')::interval)::date) >= $3::date
-             )`,
-          [booking.item_id, id, sDate, eDate]
-        );
-        const reqStartTs = parseToUtcTimestamp(sDate, booking.start_time || "10:00", tzOffset);
-        const reqEndTs = parseToUtcTimestamp(eDate, booking.end_time || "18:00", tzOffset);
-        let actualConflict = null;
-        for (const c of conflictRes.rows) {
-          const cStartTs = parseToUtcTimestamp(c.start_date, c.start_time || "10:00", tzOffset);
-          const cEndTs = parseToUtcTimestamp(c.end_date || c.start_date, c.end_time || "18:00", tzOffset);
-          if (reqStartTs < cEndTs && cStartTs < reqEndTs) {
-            actualConflict = c;
-            break;
-          }
-        }
-        if (actualConflict) {
-          await client.query("ROLLBACK");
-          return sendError(
-            res,
-            "CONFLICT",
-            `Cannot accept booking: This item is already booked from ${actualConflict.start_date} ${actualConflict.start_time || "10:00"} to ${actualConflict.end_date} ${actualConflict.end_time || "18:00"}.`,
-            409
-          );
-        }
-        const conflictingPendingRes = await client.query(
-          `SELECT id, borrower_id, TO_CHAR(start_date, 'YYYY-MM-DD') AS start_date,
-                  TO_CHAR(COALESCE(end_date, (start_date + ((GREATEST(duration_days, 1) - 1) || ' days')::interval)::date), 'YYYY-MM-DD') AS end_date,
-                  start_time, end_time
-           FROM bookings
-           WHERE item_id = $1
-             AND id != $2
-             AND status = 'PENDING'
-             AND (
-               start_date <= $4::date
-               AND COALESCE(end_date, (start_date + ((GREATEST(duration_days, 1) - 1) || ' days')::interval)::date) >= $3::date
-             )`,
-          [booking.item_id, id, sDate, eDate]
-        );
-        const toCancelPending = conflictingPendingRes.rows.filter((cp) => {
-          const cpStartTs = parseToUtcTimestamp(cp.start_date, cp.start_time || "10:00", tzOffset);
-          const cpEndTs = parseToUtcTimestamp(cp.end_date || cp.start_date, cp.end_time || "18:00", tzOffset);
-          return reqStartTs < cpEndTs && cpStartTs < reqEndTs;
-        });
-        conflictingPendingList = toCancelPending;
-        for (const conflicting of toCancelPending) {
-          await client.query(
-            `UPDATE bookings SET status = 'CANCELLED', updated_at = CURRENT_TIMESTAMP WHERE id = $1`,
-            [conflicting.id]
-          );
-          await client.query(
-            `UPDATE messages 
-             SET proposal_data = jsonb_set(COALESCE(proposal_data, '{}'::jsonb), '{status}', '"CANCELLED"'::jsonb)
-             WHERE booking_id = $1 OR (proposal_data->>'booking_id' = $1::text)`,
-            [conflicting.id]
-          ).catch(() => {
-          });
-        }
-        if (!pickupCode) {
-          pickupCode = import_crypto3.default.randomInt(1e5, 1e6).toString();
-        }
-        updateRes = await client.query(
-          `UPDATE bookings 
-           SET status = 'ACCEPTED', 
-               pickup_code = COALESCE(pickup_code, $1),
-               return_code = NULL,
-               updated_at = CURRENT_TIMESTAMP
-           WHERE id = $2 AND status = 'PENDING'
-           RETURNING *`,
-          [pickupCode, id]
-        );
-        if (updateRes.rows.length === 0) {
-          await client.query("ROLLBACK");
-          return sendError(res, "CONFLICT", "Booking has already been updated or processed.", 409);
-        }
-        await client.query("COMMIT");
-      } catch (txErr) {
-        await client.query("ROLLBACK");
-        throw txErr;
-      } finally {
-        client.release();
-      }
-      for (const conflicting of conflictingPendingList) {
-        createNotification({
-          userId: conflicting.borrower_id,
-          bookingId: conflicting.id,
-          referenceId: conflicting.id,
-          referenceType: "BOOKING",
-          type: "BOOKING_CANCELLED",
-          title: "Request Auto-Cancelled",
-          body: `Your rental request for "${booking.item_title}" was cancelled because the owner accepted another booking for those dates.`
-        }).catch(() => {
-        });
-      }
-    } else if (status === "REJECTED") {
-      updateRes = await query(
-        `UPDATE bookings 
-         SET status = 'REJECTED', 
-             updated_at = CURRENT_TIMESTAMP
-         WHERE id = $1 AND status = 'PENDING'
-         RETURNING *`,
-        [id]
-      );
-      if (updateRes.rows.length === 0) {
-        return sendError(res, "CONFLICT", "Booking has already been updated or processed.", 409);
-      }
-    } else if (status === "CANCELLED") {
-      updateRes = await query(
-        `UPDATE bookings 
-         SET status = 'CANCELLED', 
-             updated_at = CURRENT_TIMESTAMP
-         WHERE id = $1 AND status IN ('PENDING', 'ACCEPTED')
-         RETURNING *`,
-        [id]
-      );
-      if (updateRes.rows.length === 0) {
-        return sendError(res, "CONFLICT", "Booking cannot be cancelled because its status has already progressed.", 409);
-      }
-    }
-    if (status === "ACCEPTED") {
-      await query(`UPDATE items SET status = 'AVAILABLE' WHERE id = $1 AND COALESCE(is_deleted, false) = false AND status != 'UNAVAILABLE'`, [booking.item_id]);
-      await query(
-        `UPDATE messages 
-         SET proposal_data = jsonb_set(
-           COALESCE(proposal_data, '{}'::jsonb),
-           '{status}',
-           '"ACCEPTED"'::jsonb
-         )
-         WHERE booking_id = $1 OR (proposal_data->>'booking_id' = $1::text)`,
-        [id]
-      ).catch((err) => console.warn("Failed to sync message proposal_data status:", err));
-      await query(
-        `INSERT INTO messages (booking_id, sender_id, receiver_id, content, message_type)
-         VALUES ($1, $2, $3, 'Proposal accepted. Meet at the designated place for pickup. Verify handoff with the 6-digit code.', 'SYSTEM')`,
-        [id, booking.lender_id, booking.borrower_id]
-      ).catch((err) => console.warn("Failed to insert system acceptance message:", err));
-      await createNotification({
-        userId: booking.borrower_id,
-        senderId: booking.lender_id,
+      const result = await BookingService.acceptBooking({
         bookingId: id,
-        referenceId: id,
-        referenceType: "BOOKING",
-        type: "BOOKING_ACCEPTED",
-        title: "Rental Accepted",
-        body: `${booking.lender_name} accepted your request for "${booking.item_title}".`
-      }).catch((err) => console.warn("Failed to send acceptance notification:", err));
-    } else if (status === "REJECTED") {
-      await query(`UPDATE items SET status = 'AVAILABLE' WHERE id = $1 AND COALESCE(is_deleted, false) = false AND status != 'UNAVAILABLE'`, [booking.item_id]);
-      await query(
-        `UPDATE messages 
-         SET proposal_data = jsonb_set(
-           COALESCE(proposal_data, '{}'::jsonb),
-           '{status}',
-           '"DECLINED"'::jsonb
-         )
-         WHERE booking_id = $1 OR (proposal_data->>'booking_id' = $1::text)`,
-        [id]
-      ).catch((err) => console.warn("Failed to sync message proposal_data status:", err));
-      await createNotification({
-        userId: booking.borrower_id,
-        senderId: booking.lender_id,
+        actorUserId: userId,
+        actorIds: myIds,
+        isAdmin,
+        tzOffsetMinutes: req.body.timezone_offset_minutes,
+        fromChatProposal: false
+      });
+      return sendSuccess(res, result.safeBooking, `Proposal updated to ${status}`);
+    }
+    if (status === "REJECTED" || status === "CANCELLED") {
+      const result = await BookingService.updateBookingDecision({
         bookingId: id,
-        referenceId: id,
-        referenceType: "BOOKING",
-        type: "BOOKING_REJECTED",
-        title: "Rental Request Declined",
-        body: `${booking.lender_name} declined your request for "${booking.item_title}".`
-      }).catch((err) => console.warn("Failed to send rejection notification:", err));
-    } else if (status === "CANCELLED") {
-      await query(`UPDATE items SET status = 'AVAILABLE' WHERE id = $1 AND COALESCE(is_deleted, false) = false AND status != 'UNAVAILABLE'`, [booking.item_id]);
-      await query(
-        `UPDATE messages 
-         SET proposal_data = jsonb_set(
-           COALESCE(proposal_data, '{}'::jsonb),
-           '{status}',
-           '"CANCELLED"'::jsonb
-         )
-         WHERE booking_id = $1 OR (proposal_data->>'booking_id' = $1::text)`,
-        [id]
-      ).catch((err) => console.warn("Failed to sync message proposal_data status:", err));
-      const otherPartyId = isBorrower ? booking.lender_id : booking.borrower_id;
-      const actorName = isBorrower ? booking.borrower_name || "Borrower" : booking.lender_name || "Owner";
-      await createNotification({
-        userId: otherPartyId,
-        senderId: userId,
-        bookingId: id,
-        referenceId: id,
-        referenceType: "BOOKING",
-        type: "BOOKING_CANCELLED",
-        title: "Rental Cancelled",
-        body: `${actorName} cancelled the rental for "${booking.item_title}".`
-      }).catch((err) => console.warn("Failed to send cancellation notification:", err));
+        decision: status,
+        actorUserId: userId,
+        actorIds: myIds,
+        isAdmin
+      });
+      return sendSuccess(res, result.safeBooking, `Proposal updated to ${status}`);
     }
-    const safeBooking = { ...updateRes.rows[0] };
-    if (safeBooking.borrower_id !== userId) {
-      delete safeBooking.pickup_code;
-    } else if (safeBooking.status === "ACCEPTED" && safeBooking.pickup_code) {
-      const sDate2 = safeBooking.start_date_str || safeBooking.start_date;
-      const sTime = safeBooking.start_time && safeBooking.start_time.trim() && safeBooking.start_time.slice(0, 5) !== "00:00" ? safeBooking.start_time.slice(0, 5) : "10:00";
-      const startMs = parseToUtcTimestamp(String(sDate2), sTime, -330);
-      if (Date.now() < startMs - 5 * 60 * 1e3) {
-        delete safeBooking.pickup_code;
-      }
-    }
-    if (safeBooking.lender_id !== userId) {
-      delete safeBooking.return_code;
-    }
-    return sendSuccess(res, safeBooking, `Proposal updated to ${status}`);
+    return sendError(
+      res,
+      "BAD_REQUEST",
+      `Direct status updates to "${status}" are not allowed. Handover and completion require verified security codes and payment.`,
+      400
+    );
   } catch (error) {
+    if (error instanceof BookingServiceError) {
+      return sendError(res, error.code, error.message, error.statusCode);
+    }
     next(error);
   }
 });
@@ -77339,7 +77544,7 @@ router4.post("/:id/verify-pickup", authMiddleware, async (req, res, next) => {
       );
     }
     await resetCodeAttempts(lockoutKey);
-    const returnCode = import_crypto3.default.randomInt(1e5, 1e6).toString();
+    const returnCode = import_crypto4.default.randomInt(1e5, 1e6).toString();
     const client = await pool.connect();
     let updateRes;
     try {
@@ -78808,7 +79013,7 @@ var users_routes_default = router6;
 
 // src/modules/messages/messages.routes.ts
 var import_express7 = __toESM(require_express2());
-var import_crypto4 = __toESM(require("crypto"));
+var import_crypto5 = __toESM(require("crypto"));
 var router7 = (0, import_express7.Router)();
 var sendMessageSchema = external_exports.object({
   booking_id: external_exports.string().optional().nullable(),
@@ -78833,13 +79038,6 @@ function safeParseJson(data) {
 var isUuid = (val) => {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(val);
 };
-function parseToUtcTimestamp2(dateStr, timeStr, tzOffsetMinutes = -330) {
-  const [year, month, day] = dateStr.slice(0, 10).split("-").map(Number);
-  const cleanTime = timeStr && timeStr.trim() && timeStr.slice(0, 5) !== "00:00" ? timeStr.slice(0, 5) : "10:00";
-  const [hour, minute] = cleanTime.split(":").map(Number);
-  const localUtcMs = Date.UTC(year, (month || 1) - 1, day || 1, hour || 0, minute || 0, 0);
-  return localUtcMs + tzOffsetMinutes * 6e4;
-}
 router7.get("/conversations", authMiddleware, async (req, res, next) => {
   try {
     const userId = req.user.id;
@@ -79398,196 +79596,28 @@ router7.post("/proposal/:messageId/accept", authMiddleware, async (req, res, nex
     }
     const existingBookingId = message2.booking_id || proposal.booking_id;
     if (existingBookingId && isUuid(existingBookingId)) {
-      const bRes = await query(
-        `SELECT b.*, i.title AS item_title, i.image_urls AS item_images, i.owner_id AS item_owner_id,
-                TO_CHAR(b.start_date, 'YYYY-MM-DD') AS start_date_str,
-                TO_CHAR(COALESCE(b.end_date, (b.start_date + ((GREATEST(b.duration_days, 1) - 1) || ' days')::interval)::date), 'YYYY-MM-DD') AS end_date_str
-         FROM bookings b
-         JOIN items i ON b.item_id = i.id
-         WHERE b.id = $1`,
-        [existingBookingId]
-      );
-      if (bRes.rows.length > 0) {
-        const existingBooking = bRes.rows[0];
-        const isLender = myIds.includes(String(existingBooking.lender_id)) || myIds.includes(String(existingBooking.item_owner_id));
-        if (!isLender && req.user.role !== "ADMIN") {
-          return sendError(res, "FORBIDDEN", "Only the booking lender can accept this rental request.", 403);
-        }
-        if (existingBooking.status !== "PENDING") {
-          return sendError(res, "BAD_REQUEST", `Cannot accept request. Current status is ${existingBooking.status}.`, 400);
-        }
-        const sDate2 = existingBooking.start_date_str || existingBooking.start_date;
-        const eDate2 = existingBooking.end_date_str || existingBooking.end_date;
-        const tzOffset2 = typeof req.body?.timezone_offset_minutes === "number" ? req.body.timezone_offset_minutes : proposal.timezone_offset_minutes ?? -330;
-        const startTimestamp2 = parseToUtcTimestamp2(
-          sDate2,
-          existingBooking.start_time || "10:00",
-          tzOffset2
-        );
-        if (startTimestamp2 < Date.now()) {
-          return sendError(
-            res,
-            "BAD_REQUEST",
-            "This booking request cannot be accepted because its scheduled pickup time has already passed.",
-            400
-          );
-        }
-        const client2 = await pool.connect();
-        let updatedBooking;
-        let updatedProposal2;
-        let conflictingPendingList = [];
-        const itemTitle2 = existingBooking.item_title || proposal.item_title || "Item";
-        try {
-          await client2.query("BEGIN");
-          await client2.query("SELECT id FROM items WHERE id = $1 FOR UPDATE", [existingBooking.item_id]);
-          const lockedBookingRes = await client2.query("SELECT id, status FROM bookings WHERE id = $1 FOR UPDATE", [existingBookingId]);
-          if (lockedBookingRes.rows.length === 0 || lockedBookingRes.rows[0].status !== "PENDING") {
-            await client2.query("ROLLBACK");
-            return sendError(res, "CONFLICT", "This booking request is no longer pending or has already been updated.", 409);
-          }
-          await client2.query("SELECT id, proposal_data FROM messages WHERE id = $1 FOR UPDATE", [messageId]);
-          const conflictRes = await client2.query(
-            `SELECT id, TO_CHAR(start_date, 'YYYY-MM-DD') AS start_date, 
-                    TO_CHAR(COALESCE(end_date, (start_date + ((GREATEST(duration_days, 1) - 1) || ' days')::interval)::date), 'YYYY-MM-DD') AS end_date,
-                    start_time, end_time
-             FROM bookings
-             WHERE item_id = $1
-               AND id != $2
-               AND status IN ('ACCEPTED', 'HANDED_OVER')
-               AND (
-                 start_date <= $4::date
-                 AND COALESCE(end_date, (start_date + ((GREATEST(duration_days, 1) - 1) || ' days')::interval)::date) >= $3::date
-               )`,
-            [existingBooking.item_id, existingBookingId, sDate2, eDate2]
-          );
-          const reqStartTs = parseToUtcTimestamp2(sDate2, existingBooking.start_time || "10:00", tzOffset2);
-          const reqEndTs = parseToUtcTimestamp2(eDate2, existingBooking.end_time || "18:00", tzOffset2);
-          let actualConflict = null;
-          for (const c of conflictRes.rows) {
-            const cStartTs = parseToUtcTimestamp2(c.start_date, c.start_time || "10:00", tzOffset2);
-            const cEndTs = parseToUtcTimestamp2(c.end_date || c.start_date, c.end_time || "18:00", tzOffset2);
-            if (reqStartTs < cEndTs && cStartTs < reqEndTs) {
-              actualConflict = c;
-              break;
-            }
-          }
-          if (actualConflict) {
-            await client2.query("ROLLBACK");
-            return sendError(
-              res,
-              "CONFLICT",
-              `Cannot accept proposal: This item is already booked from ${actualConflict.start_date} ${actualConflict.start_time || "10:00"} to ${actualConflict.end_date} ${actualConflict.end_time || "18:00"}.`,
-              409
-            );
-          }
-          const conflictingPendingRes = await client2.query(
-            `SELECT id, borrower_id, TO_CHAR(start_date, 'YYYY-MM-DD') AS start_date,
-                    TO_CHAR(COALESCE(end_date, (start_date + ((GREATEST(duration_days, 1) - 1) || ' days')::interval)::date), 'YYYY-MM-DD') AS end_date,
-                    start_time, end_time
-             FROM bookings
-             WHERE item_id = $1
-               AND id != $2
-               AND status = 'PENDING'
-               AND (
-                 start_date <= $4::date
-                 AND COALESCE(end_date, (start_date + ((GREATEST(duration_days, 1) - 1) || ' days')::interval)::date) >= $3::date
-               )`,
-            [existingBooking.item_id, existingBookingId, sDate2, eDate2]
-          );
-          const toCancelPending = conflictingPendingRes.rows.filter((cp) => {
-            const cpStartTs = parseToUtcTimestamp2(cp.start_date, cp.start_time || "10:00", tzOffset2);
-            const cpEndTs = parseToUtcTimestamp2(cp.end_date || cp.start_date, cp.end_time || "18:00", tzOffset2);
-            return reqStartTs < cpEndTs && cpStartTs < reqEndTs;
-          });
-          conflictingPendingList = toCancelPending;
-          for (const conflicting of toCancelPending) {
-            await client2.query(
-              `UPDATE bookings SET status = 'CANCELLED', updated_at = CURRENT_TIMESTAMP WHERE id = $1`,
-              [conflicting.id]
-            );
-            await client2.query(
-              `UPDATE messages 
-               SET proposal_data = jsonb_set(COALESCE(proposal_data, '{}'::jsonb), '{status}', '"CANCELLED"'::jsonb)
-               WHERE booking_id = $1 OR (proposal_data->>'booking_id' = $1::text)`,
-              [conflicting.id]
-            ).catch(() => {
-            });
-          }
-          const pickupCode = existingBooking.pickup_code || import_crypto4.default.randomInt(1e5, 1e6).toString();
-          const updateRes = await client2.query(
-            `UPDATE bookings
-             SET status = 'ACCEPTED',
-                 pickup_code = $1,
-                 return_code = NULL,
-                 updated_at = CURRENT_TIMESTAMP
-             WHERE id = $2
-             RETURNING *`,
-            [pickupCode, existingBookingId]
-          );
-          updatedBooking = updateRes.rows[0];
-          updatedProposal2 = {
-            ...proposal,
-            status: "ACCEPTED",
-            accepted_at: (/* @__PURE__ */ new Date()).toISOString()
-          };
-          await client2.query(
-            `UPDATE messages SET proposal_data = $1 WHERE id = $2`,
-            [JSON.stringify(updatedProposal2), messageId]
-          );
-          const totalPrice2 = updatedBooking.total_price || proposal.total_price || 0;
-          const priceDisplay = Number(totalPrice2) === 0 ? "Free" : `\u20B9${totalPrice2}`;
-          await client2.query(
-            `INSERT INTO messages (booking_id, sender_id, receiver_id, content, message_type)
-             VALUES ($1, $2, $3, $4, 'SYSTEM')`,
-            [
-              existingBookingId,
-              currentUserId,
-              message2.sender_id,
-              `Request Accepted. Confirmed booking for "${itemTitle2}" (${priceDisplay}). Handover is now live in Bookings.`
-            ]
-          );
-          await client2.query("COMMIT");
-        } catch (txErr) {
-          await client2.query("ROLLBACK");
-          throw txErr;
-        } finally {
-          client2.release();
-        }
-        for (const conflicting of conflictingPendingList) {
-          createNotification({
-            userId: conflicting.borrower_id,
-            bookingId: conflicting.id,
-            referenceId: conflicting.id,
-            referenceType: "BOOKING",
-            type: "BOOKING_CANCELLED",
-            title: "Request Auto-Cancelled",
-            body: `Your rental request was cancelled because the owner accepted another booking for those dates.`
-          }).catch(() => {
-          });
-        }
-        createNotification({
-          userId: message2.sender_id,
-          senderId: currentUserId,
-          bookingId: existingBookingId,
-          referenceId: existingBookingId,
-          referenceType: "BOOKING",
-          type: "BOOKING_ACCEPTED",
-          title: "Rental Request Accepted",
-          body: `Your request for "${itemTitle2}" was accepted. Handover is now active in Bookings.`
-        }).catch(() => {
-        });
-        const safeProposal2 = { ...updatedProposal2 };
-        delete safeProposal2.pickup_code;
-        delete safeProposal2.return_code;
-        const safeBooking = { ...updatedBooking };
-        delete safeBooking.pickup_code;
-        delete safeBooking.return_code;
-        return sendSuccess(res, {
-          booking: safeBooking,
+      const tzOffset2 = typeof req.body?.timezone_offset_minutes === "number" ? req.body.timezone_offset_minutes : proposal.timezone_offset_minutes ?? -330;
+      const result = await BookingService.acceptBooking({
+        bookingId: existingBookingId,
+        actorUserId: currentUserId,
+        actorIds: myIds,
+        isAdmin: req.user.role === "ADMIN",
+        tzOffsetMinutes: tzOffset2,
+        sourceMessageId: messageId,
+        originalProposalData: proposal,
+        systemMessageRecipientId: message2.sender_id,
+        notificationRecipientId: message2.sender_id,
+        fromChatProposal: true
+      });
+      return sendSuccess(
+        res,
+        {
+          booking: result.safeBooking,
           message_id: messageId,
-          proposal_data: safeProposal2
-        }, "Rental request accepted");
-      }
+          proposal_data: result.safeProposal
+        },
+        "Rental request accepted"
+      );
     }
     if (!existingBookingId) {
       if (!proposal.type && !proposal.title && !proposal.item_title) {
@@ -79643,7 +79673,7 @@ router7.post("/proposal/:messageId/accept", authMiddleware, async (req, res, nex
     eDate.setDate(sDate.getDate() + Math.max(0, durationDays - 1));
     const endDateStr = proposal.end_date || eDate.toISOString().split("T")[0];
     const tzOffset = typeof req.body?.timezone_offset_minutes === "number" ? req.body.timezone_offset_minutes : proposal.timezone_offset_minutes ?? -330;
-    const startTimestamp = parseToUtcTimestamp2(startDate, proposal.start_time || "10:00", tzOffset);
+    const startTimestamp = parseToUtcTimestamp(startDate, proposal.start_time || "10:00", tzOffset);
     if (startTimestamp < Date.now()) {
       return sendError(
         res,
@@ -79729,7 +79759,7 @@ router7.post("/proposal/:messageId/accept", authMiddleware, async (req, res, nex
         ]
       );
       createdItem = itemRes.rows[0];
-      const pickupCode = import_crypto4.default.randomInt(1e5, 1e6).toString();
+      const pickupCode = import_crypto5.default.randomInt(1e5, 1e6).toString();
       const bookingRes = await client.query(
         `INSERT INTO bookings (
           item_id, borrower_id, lender_id, start_date, duration_days, total_price,
@@ -79829,6 +79859,9 @@ router7.post("/proposal/:messageId/accept", authMiddleware, async (req, res, nex
       proposal_data: safeProposal
     }, "Agreement accepted and booking created");
   } catch (error) {
+    if (error instanceof BookingServiceError) {
+      return sendError(res, error.code, error.message, error.statusCode);
+    }
     next(error);
   }
 });
@@ -79858,8 +79891,6 @@ router7.post("/proposal/:messageId/decline", authMiddleware, async (req, res, ne
       );
     }
     const existingBookingId = message2.booking_id || proposal.booking_id;
-    let isLender = false;
-    let isBorrower = false;
     if (existingBookingId && isUuid(existingBookingId)) {
       const bRes = await query(
         `SELECT b.id, b.status, b.borrower_id, COALESCE(b.lender_id, i.owner_id) AS lender_id
@@ -79872,9 +79903,10 @@ router7.post("/proposal/:messageId/decline", authMiddleware, async (req, res, ne
         return sendError(res, "NOT_FOUND", "Linked booking not found", 404);
       }
       const existingBooking = bRes.rows[0];
-      isLender = myIds.includes(String(existingBooking.lender_id));
-      isBorrower = myIds.includes(String(existingBooking.borrower_id));
-      if (!isLender && !isBorrower && req.user.role !== "ADMIN") {
+      const isLender2 = myIds.includes(String(existingBooking.lender_id));
+      const isBorrower2 = myIds.includes(String(existingBooking.borrower_id));
+      const isAdmin = req.user.role === "ADMIN";
+      if (!isLender2 && !isBorrower2 && !isAdmin) {
         return sendError(res, "FORBIDDEN", "Only the booking lender or borrower can decline/cancel this booking.", 403);
       }
       if (existingBooking.status !== "PENDING") {
@@ -79885,51 +79917,38 @@ router7.post("/proposal/:messageId/decline", authMiddleware, async (req, res, ne
           400
         );
       }
-    } else {
-      isLender = myIds.includes(String(message2.receiver_id));
-      isBorrower = myIds.includes(String(message2.sender_id));
-      if (!isLender && !isBorrower && req.user.role !== "ADMIN") {
-        return sendError(res, "FORBIDDEN", "Access denied: You are not part of this proposal", 403);
-      }
+      const decision = isLender2 ? "REJECTED" : "CANCELLED";
+      const result = await BookingService.updateBookingDecision({
+        bookingId: existingBookingId,
+        decision,
+        actorUserId: currentUserId,
+        actorIds: myIds,
+        isAdmin,
+        sourceMessageId: messageId,
+        originalProposalData: proposal,
+        messageSenderId: message2.sender_id,
+        messageReceiverId: message2.receiver_id
+      });
+      const targetProposalStatus2 = decision === "REJECTED" ? "DECLINED" : "CANCELLED";
+      return sendSuccess(
+        res,
+        { proposal_data: result.updatedProposal },
+        `Proposal ${targetProposalStatus2.toLowerCase()}`
+      );
+    }
+    const isLender = myIds.includes(String(message2.receiver_id));
+    const isBorrower = myIds.includes(String(message2.sender_id));
+    if (!isLender && !isBorrower && req.user.role !== "ADMIN") {
+      return sendError(res, "FORBIDDEN", "Access denied: You are not part of this proposal", 403);
     }
     const targetProposalStatus = isLender ? "DECLINED" : "CANCELLED";
-    const targetBookingStatus = isLender ? "REJECTED" : "CANCELLED";
     const updatedProposal = { ...proposal, status: targetProposalStatus };
     await query(`UPDATE messages SET proposal_data = $1 WHERE id = $2`, [JSON.stringify(updatedProposal), messageId]);
-    if (existingBookingId && isUuid(existingBookingId)) {
-      await query(
-        `UPDATE bookings SET status = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2 AND status = 'PENDING'`,
-        [targetBookingStatus, existingBookingId]
-      ).catch(() => {
-      });
-      const itemTitle = proposal.item_title || proposal.title || "Item";
-      const notificationRecipientId = isLender ? message2.sender_id : message2.receiver_id;
-      const statusActionText = isLender ? "was declined" : "was cancelled by the sender";
-      await query(
-        `INSERT INTO messages (booking_id, sender_id, receiver_id, content, message_type)
-         VALUES ($1, $2, $3, $4, 'SYSTEM')`,
-        [
-          existingBookingId,
-          currentUserId,
-          notificationRecipientId,
-          `Rental request for "${itemTitle}" ${statusActionText}.`
-        ]
-      ).catch(() => {
-      });
-      await createNotification({
-        userId: notificationRecipientId,
-        senderId: currentUserId,
-        type: isLender ? "BOOKING_REJECTED" : "BOOKING_CANCELLED",
-        title: isLender ? "Rental Request Declined" : "Rental Request Cancelled",
-        body: `Your request for "${itemTitle}" ${statusActionText}.`,
-        referenceId: existingBookingId,
-        referenceType: "BOOKING",
-        bookingId: existingBookingId
-      }).catch(() => {
-      });
-    }
     return sendSuccess(res, { proposal_data: updatedProposal }, `Proposal ${targetProposalStatus.toLowerCase()}`);
   } catch (error) {
+    if (error instanceof BookingServiceError) {
+      return sendError(res, error.code, error.message, error.statusCode);
+    }
     next(error);
   }
 });
@@ -80098,7 +80117,7 @@ router7.delete("/:messageId", authMiddleware, async (req, res, next) => {
 var messages_routes_default = router7;
 
 // src/modules/upload/upload.routes.ts
-var import_crypto5 = __toESM(require("crypto"));
+var import_crypto6 = __toESM(require("crypto"));
 var import_express8 = __toESM(require_express2());
 var router8 = (0, import_express8.Router)();
 var MAX_FILE_SIZE_BYTES = 25 * 1024 * 1024;
@@ -80150,7 +80169,7 @@ router8.post("/", authMiddleware, async (req, res) => {
     }
     const timestamp = Math.floor(Date.now() / 1e3);
     const strToSign = `folder=${safeFolder}&timestamp=${timestamp}${ENV.CLOUDINARY_API_SECRET}`;
-    const signature = import_crypto5.default.createHash("sha1").update(strToSign).digest("hex");
+    const signature = import_crypto6.default.createHash("sha1").update(strToSign).digest("hex");
     const formData = new URLSearchParams();
     formData.append("file", `data:${cleanContentType};base64,${cleanBase64}`);
     formData.append("api_key", ENV.CLOUDINARY_API_KEY);

@@ -12,6 +12,7 @@ const response_1 = require("../../middleware/response");
 const auth_1 = require("../../middleware/auth");
 const user_1 = require("../../utils/user");
 const notifications_service_1 = require("../notifications/notifications.service");
+const booking_service_1 = require("../bookings/booking.service");
 const router = (0, express_1.Router)();
 const sendMessageSchema = zod_1.z.object({
     booking_id: zod_1.z.string().optional().nullable(),
@@ -39,13 +40,6 @@ function safeParseJson(data) {
 const isUuid = (val) => {
     return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(val);
 };
-function parseToUtcTimestamp(dateStr, timeStr, tzOffsetMinutes = -330) {
-    const [year, month, day] = dateStr.slice(0, 10).split('-').map(Number);
-    const cleanTime = (timeStr && timeStr.trim() && timeStr.slice(0, 5) !== '00:00') ? timeStr.slice(0, 5) : '10:00';
-    const [hour, minute] = cleanTime.split(':').map(Number);
-    const localUtcMs = Date.UTC(year, (month || 1) - 1, day || 1, hour || 0, minute || 0, 0);
-    return localUtcMs + (tzOffsetMinutes * 60000);
-}
 // 1. Get User's Active Conversations (Unified per Person)
 router.get('/conversations', auth_1.authMiddleware, async (req, res, next) => {
     try {
@@ -584,170 +578,26 @@ router.post('/proposal/:messageId/accept', auth_1.authMiddleware, async (req, re
         }
         const existingBookingId = message.booking_id || proposal.booking_id;
         if (existingBookingId && isUuid(existingBookingId)) {
-            // Handle acceptance for a standard listing rental booking request
-            const bRes = await (0, db_1.query)(`SELECT b.*, i.title AS item_title, i.image_urls AS item_images, i.owner_id AS item_owner_id,
-                TO_CHAR(b.start_date, 'YYYY-MM-DD') AS start_date_str,
-                TO_CHAR(COALESCE(b.end_date, (b.start_date + ((GREATEST(b.duration_days, 1) - 1) || ' days')::interval)::date), 'YYYY-MM-DD') AS end_date_str
-         FROM bookings b
-         JOIN items i ON b.item_id = i.id
-         WHERE b.id = $1`, [existingBookingId]);
-            if (bRes.rows.length > 0) {
-                const existingBooking = bRes.rows[0];
-                // CRITICAL SECURITY CHECK: Only the booking's lender can accept!
-                const isLender = myIds.includes(String(existingBooking.lender_id)) ||
-                    myIds.includes(String(existingBooking.item_owner_id));
-                if (!isLender && req.user.role !== 'ADMIN') {
-                    return (0, response_1.sendError)(res, 'FORBIDDEN', 'Only the booking lender can accept this rental request.', 403);
-                }
-                // State machine check: can only accept PENDING bookings
-                if (existingBooking.status !== 'PENDING') {
-                    return (0, response_1.sendError)(res, 'BAD_REQUEST', `Cannot accept request. Current status is ${existingBooking.status}.`, 400);
-                }
-                // PAST TIME CHECK ON ACCEPTANCE:
-                const sDate = existingBooking.start_date_str || existingBooking.start_date;
-                const eDate = existingBooking.end_date_str || existingBooking.end_date;
-                const tzOffset = typeof req.body?.timezone_offset_minutes === 'number'
-                    ? req.body.timezone_offset_minutes
-                    : (proposal.timezone_offset_minutes ?? -330);
-                const startTimestamp = parseToUtcTimestamp(sDate, existingBooking.start_time || '10:00', tzOffset);
-                if (startTimestamp < Date.now()) {
-                    return (0, response_1.sendError)(res, 'BAD_REQUEST', 'This booking request cannot be accepted because its scheduled pickup time has already passed.', 400);
-                }
-                const client = await db_1.pool.connect();
-                let updatedBooking;
-                let updatedProposal;
-                let conflictingPendingList = [];
-                const itemTitle = existingBooking.item_title || proposal.item_title || 'Item';
-                try {
-                    await client.query('BEGIN');
-                    // ATOMIC LOCK: Lock the item, booking, and message in consistent global order (item -> booking -> message) to prevent deadlocks
-                    await client.query('SELECT id FROM items WHERE id = $1 FOR UPDATE', [existingBooking.item_id]);
-                    const lockedBookingRes = await client.query('SELECT id, status FROM bookings WHERE id = $1 FOR UPDATE', [existingBookingId]);
-                    if (lockedBookingRes.rows.length === 0 || lockedBookingRes.rows[0].status !== 'PENDING') {
-                        await client.query('ROLLBACK');
-                        return (0, response_1.sendError)(res, 'CONFLICT', 'This booking request is no longer pending or has already been updated.', 409);
-                    }
-                    await client.query('SELECT id, proposal_data FROM messages WHERE id = $1 FOR UPDATE', [messageId]);
-                    // CALENDAR OVERLAP CHECK (under atomic item lock):
-                    const conflictRes = await client.query(`SELECT id, TO_CHAR(start_date, 'YYYY-MM-DD') AS start_date, 
-                    TO_CHAR(COALESCE(end_date, (start_date + ((GREATEST(duration_days, 1) - 1) || ' days')::interval)::date), 'YYYY-MM-DD') AS end_date,
-                    start_time, end_time
-             FROM bookings
-             WHERE item_id = $1
-               AND id != $2
-               AND status IN ('ACCEPTED', 'HANDED_OVER')
-               AND (
-                 start_date <= $4::date
-                 AND COALESCE(end_date, (start_date + ((GREATEST(duration_days, 1) - 1) || ' days')::interval)::date) >= $3::date
-               )`, [existingBooking.item_id, existingBookingId, sDate, eDate]);
-                    const reqStartTs = parseToUtcTimestamp(sDate, existingBooking.start_time || '10:00', tzOffset);
-                    const reqEndTs = parseToUtcTimestamp(eDate, existingBooking.end_time || '18:00', tzOffset);
-                    let actualConflict = null;
-                    for (const c of conflictRes.rows) {
-                        const cStartTs = parseToUtcTimestamp(c.start_date, c.start_time || '10:00', tzOffset);
-                        const cEndTs = parseToUtcTimestamp(c.end_date || c.start_date, c.end_time || '18:00', tzOffset);
-                        if (reqStartTs < cEndTs && cStartTs < reqEndTs) {
-                            actualConflict = c;
-                            break;
-                        }
-                    }
-                    if (actualConflict) {
-                        await client.query('ROLLBACK');
-                        return (0, response_1.sendError)(res, 'CONFLICT', `Cannot accept proposal: This item is already booked from ${actualConflict.start_date} ${actualConflict.start_time || '10:00'} to ${actualConflict.end_date} ${actualConflict.end_time || '18:00'}.`, 409);
-                    }
-                    // Auto-cancel any conflicting pending requests for this item during the same dates/times
-                    const conflictingPendingRes = await client.query(`SELECT id, borrower_id, TO_CHAR(start_date, 'YYYY-MM-DD') AS start_date,
-                    TO_CHAR(COALESCE(end_date, (start_date + ((GREATEST(duration_days, 1) - 1) || ' days')::interval)::date), 'YYYY-MM-DD') AS end_date,
-                    start_time, end_time
-             FROM bookings
-             WHERE item_id = $1
-               AND id != $2
-               AND status = 'PENDING'
-               AND (
-                 start_date <= $4::date
-                 AND COALESCE(end_date, (start_date + ((GREATEST(duration_days, 1) - 1) || ' days')::interval)::date) >= $3::date
-               )`, [existingBooking.item_id, existingBookingId, sDate, eDate]);
-                    const toCancelPending = conflictingPendingRes.rows.filter((cp) => {
-                        const cpStartTs = parseToUtcTimestamp(cp.start_date, cp.start_time || '10:00', tzOffset);
-                        const cpEndTs = parseToUtcTimestamp(cp.end_date || cp.start_date, cp.end_time || '18:00', tzOffset);
-                        return reqStartTs < cpEndTs && cpStartTs < reqEndTs;
-                    });
-                    conflictingPendingList = toCancelPending;
-                    for (const conflicting of toCancelPending) {
-                        await client.query(`UPDATE bookings SET status = 'CANCELLED', updated_at = CURRENT_TIMESTAMP WHERE id = $1`, [conflicting.id]);
-                        await client.query(`UPDATE messages 
-               SET proposal_data = jsonb_set(COALESCE(proposal_data, '{}'::jsonb), '{status}', '"CANCELLED"'::jsonb)
-               WHERE booking_id = $1 OR (proposal_data->>'booking_id' = $1::text)`, [conflicting.id]).catch(() => { });
-                    }
-                    // Generate pickup handover verification code (return_code is strictly generated later upon verified handover)
-                    const pickupCode = existingBooking.pickup_code || crypto_1.default.randomInt(100000, 1000000).toString();
-                    const updateRes = await client.query(`UPDATE bookings
-             SET status = 'ACCEPTED',
-                 pickup_code = $1,
-                 return_code = NULL,
-                 updated_at = CURRENT_TIMESTAMP
-             WHERE id = $2
-             RETURNING *`, [pickupCode, existingBookingId]);
-                    updatedBooking = updateRes.rows[0];
-                    updatedProposal = {
-                        ...proposal,
-                        status: 'ACCEPTED',
-                        accepted_at: new Date().toISOString(),
-                    };
-                    await client.query(`UPDATE messages SET proposal_data = $1 WHERE id = $2`, [JSON.stringify(updatedProposal), messageId]);
-                    const totalPrice = updatedBooking.total_price || proposal.total_price || 0;
-                    const priceDisplay = Number(totalPrice) === 0 ? 'Free' : `₹${totalPrice}`;
-                    await client.query(`INSERT INTO messages (booking_id, sender_id, receiver_id, content, message_type)
-             VALUES ($1, $2, $3, $4, 'SYSTEM')`, [
-                        existingBookingId,
-                        currentUserId,
-                        message.sender_id,
-                        `Request Accepted. Confirmed booking for "${itemTitle}" (${priceDisplay}). Handover is now live in Bookings.`,
-                    ]);
-                    await client.query('COMMIT');
-                }
-                catch (txErr) {
-                    await client.query('ROLLBACK');
-                    throw txErr;
-                }
-                finally {
-                    client.release();
-                }
-                // Asynchronous non-blocking lifecycle notifications after transaction commits
-                for (const conflicting of conflictingPendingList) {
-                    (0, notifications_service_1.createNotification)({
-                        userId: conflicting.borrower_id,
-                        bookingId: conflicting.id,
-                        referenceId: conflicting.id,
-                        referenceType: 'BOOKING',
-                        type: 'BOOKING_CANCELLED',
-                        title: 'Request Auto-Cancelled',
-                        body: `Your rental request was cancelled because the owner accepted another booking for those dates.`,
-                    }).catch(() => { });
-                }
-                (0, notifications_service_1.createNotification)({
-                    userId: message.sender_id,
-                    senderId: currentUserId,
-                    bookingId: existingBookingId,
-                    referenceId: existingBookingId,
-                    referenceType: 'BOOKING',
-                    type: 'BOOKING_ACCEPTED',
-                    title: 'Rental Request Accepted',
-                    body: `Your request for "${itemTitle}" was accepted. Handover is now active in Bookings.`,
-                }).catch(() => { });
-                // Never expose pickup_code or return_code in proposal_data response
-                const safeProposal = { ...updatedProposal };
-                delete safeProposal.pickup_code;
-                delete safeProposal.return_code;
-                const safeBooking = { ...updatedBooking };
-                delete safeBooking.pickup_code;
-                delete safeBooking.return_code;
-                return (0, response_1.sendSuccess)(res, {
-                    booking: safeBooking,
-                    message_id: messageId,
-                    proposal_data: safeProposal,
-                }, 'Rental request accepted');
-            }
+            const tzOffset = typeof req.body?.timezone_offset_minutes === 'number'
+                ? req.body.timezone_offset_minutes
+                : (proposal.timezone_offset_minutes ?? -330);
+            const result = await booking_service_1.BookingService.acceptBooking({
+                bookingId: existingBookingId,
+                actorUserId: currentUserId,
+                actorIds: myIds,
+                isAdmin: req.user.role === 'ADMIN',
+                tzOffsetMinutes: tzOffset,
+                sourceMessageId: messageId,
+                originalProposalData: proposal,
+                systemMessageRecipientId: message.sender_id,
+                notificationRecipientId: message.sender_id,
+                fromChatProposal: true,
+            });
+            return (0, response_1.sendSuccess)(res, {
+                booking: result.safeBooking,
+                message_id: messageId,
+                proposal_data: result.safeProposal,
+            }, 'Rental request accepted');
         }
         if (!existingBookingId) {
             if (!proposal.type && !proposal.title && !proposal.item_title) {
@@ -814,7 +664,7 @@ router.post('/proposal/:messageId/accept', auth_1.authMiddleware, async (req, re
         const tzOffset = typeof req.body?.timezone_offset_minutes === 'number'
             ? req.body.timezone_offset_minutes
             : (proposal.timezone_offset_minutes ?? -330);
-        const startTimestamp = parseToUtcTimestamp(startDate, proposal.start_time || '10:00', tzOffset);
+        const startTimestamp = (0, booking_service_1.parseToUtcTimestamp)(startDate, proposal.start_time || '10:00', tzOffset);
         if (startTimestamp < Date.now()) {
             return (0, response_1.sendError)(res, 'BAD_REQUEST', 'This custom proposal cannot be accepted because its scheduled pickup time has already passed.', 400);
         }
@@ -987,6 +837,9 @@ router.post('/proposal/:messageId/accept', auth_1.authMiddleware, async (req, re
         }, 'Agreement accepted and booking created');
     }
     catch (error) {
+        if (error instanceof booking_service_1.BookingServiceError) {
+            return (0, response_1.sendError)(res, error.code, error.message, error.statusCode);
+        }
         next(error);
     }
 });
@@ -1012,8 +865,6 @@ router.post('/proposal/:messageId/decline', auth_1.authMiddleware, async (req, r
             return (0, response_1.sendError)(res, 'BAD_REQUEST', `This proposal has already been ${proposal.status.toLowerCase()}.`, 400);
         }
         const existingBookingId = message.booking_id || proposal.booking_id;
-        let isLender = false;
-        let isBorrower = false;
         if (existingBookingId && isUuid(existingBookingId)) {
             const bRes = await (0, db_1.query)(`SELECT b.id, b.status, b.borrower_id, COALESCE(b.lender_id, i.owner_id) AS lender_id
          FROM bookings b
@@ -1023,52 +874,44 @@ router.post('/proposal/:messageId/decline', auth_1.authMiddleware, async (req, r
                 return (0, response_1.sendError)(res, 'NOT_FOUND', 'Linked booking not found', 404);
             }
             const existingBooking = bRes.rows[0];
-            isLender = myIds.includes(String(existingBooking.lender_id));
-            isBorrower = myIds.includes(String(existingBooking.borrower_id));
-            if (!isLender && !isBorrower && req.user.role !== 'ADMIN') {
+            const isLender = myIds.includes(String(existingBooking.lender_id));
+            const isBorrower = myIds.includes(String(existingBooking.borrower_id));
+            const isAdmin = req.user.role === 'ADMIN';
+            if (!isLender && !isBorrower && !isAdmin) {
                 return (0, response_1.sendError)(res, 'FORBIDDEN', 'Only the booking lender or borrower can decline/cancel this booking.', 403);
             }
             if (existingBooking.status !== 'PENDING') {
                 return (0, response_1.sendError)(res, 'BAD_REQUEST', `Cannot decline: booking is currently in "${existingBooking.status}" state and can no longer be rejected or cancelled through this proposal.`, 400);
             }
+            const decision = isLender ? 'REJECTED' : 'CANCELLED';
+            const result = await booking_service_1.BookingService.updateBookingDecision({
+                bookingId: existingBookingId,
+                decision,
+                actorUserId: currentUserId,
+                actorIds: myIds,
+                isAdmin,
+                sourceMessageId: messageId,
+                originalProposalData: proposal,
+                messageSenderId: message.sender_id,
+                messageReceiverId: message.receiver_id,
+            });
+            const targetProposalStatus = decision === 'REJECTED' ? 'DECLINED' : 'CANCELLED';
+            return (0, response_1.sendSuccess)(res, { proposal_data: result.updatedProposal }, `Proposal ${targetProposalStatus.toLowerCase()}`);
         }
-        else {
-            isLender = myIds.includes(String(message.receiver_id));
-            isBorrower = myIds.includes(String(message.sender_id));
-            if (!isLender && !isBorrower && req.user.role !== 'ADMIN') {
-                return (0, response_1.sendError)(res, 'FORBIDDEN', 'Access denied: You are not part of this proposal', 403);
-            }
+        const isLender = myIds.includes(String(message.receiver_id));
+        const isBorrower = myIds.includes(String(message.sender_id));
+        if (!isLender && !isBorrower && req.user.role !== 'ADMIN') {
+            return (0, response_1.sendError)(res, 'FORBIDDEN', 'Access denied: You are not part of this proposal', 403);
         }
         const targetProposalStatus = isLender ? 'DECLINED' : 'CANCELLED';
-        const targetBookingStatus = isLender ? 'REJECTED' : 'CANCELLED';
         const updatedProposal = { ...proposal, status: targetProposalStatus };
         await (0, db_1.query)(`UPDATE messages SET proposal_data = $1 WHERE id = $2`, [JSON.stringify(updatedProposal), messageId]);
-        if (existingBookingId && isUuid(existingBookingId)) {
-            await (0, db_1.query)(`UPDATE bookings SET status = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2 AND status = 'PENDING'`, [targetBookingStatus, existingBookingId]).catch(() => { });
-            const itemTitle = proposal.item_title || proposal.title || 'Item';
-            const notificationRecipientId = isLender ? message.sender_id : message.receiver_id;
-            const statusActionText = isLender ? 'was declined' : 'was cancelled by the sender';
-            await (0, db_1.query)(`INSERT INTO messages (booking_id, sender_id, receiver_id, content, message_type)
-         VALUES ($1, $2, $3, $4, 'SYSTEM')`, [
-                existingBookingId,
-                currentUserId,
-                notificationRecipientId,
-                `Rental request for "${itemTitle}" ${statusActionText}.`,
-            ]).catch(() => { });
-            await (0, notifications_service_1.createNotification)({
-                userId: notificationRecipientId,
-                senderId: currentUserId,
-                type: isLender ? 'BOOKING_REJECTED' : 'BOOKING_CANCELLED',
-                title: isLender ? 'Rental Request Declined' : 'Rental Request Cancelled',
-                body: `Your request for "${itemTitle}" ${statusActionText}.`,
-                referenceId: existingBookingId,
-                referenceType: 'BOOKING',
-                bookingId: existingBookingId,
-            }).catch(() => { });
-        }
         return (0, response_1.sendSuccess)(res, { proposal_data: updatedProposal }, `Proposal ${targetProposalStatus.toLowerCase()}`);
     }
     catch (error) {
+        if (error instanceof booking_service_1.BookingServiceError) {
+            return (0, response_1.sendError)(res, error.code, error.message, error.statusCode);
+        }
         next(error);
     }
 });
