@@ -27,24 +27,28 @@ const isPlaceholderKey =
 
 const isProd = (process.env.NODE_ENV || 'production') === 'production' || Boolean(process.env.VERCEL);
 
-const VERIFIED_NEON_DATABASE_URL = 'postgresql://neondb_owner:npg_WaxvsX9Vy2ED@ep-aged-water-a1jbc897-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require';
+const databaseUrl = (process.env.DATABASE_URL || process.env.POSTGRES_URL || '').trim();
+if (isProd && !databaseUrl) {
+  console.error('FATAL CONFIGURATION ERROR: DATABASE_URL environment variable is missing.');
+}
 
-const resolveDatabaseUrl = (): string => {
-  const url = (process.env.DATABASE_URL || process.env.POSTGRES_URL || '').trim();
-  if (url) return url;
-  return VERIFIED_NEON_DATABASE_URL;
-};
-
-// Generate ephemeral random fallback secret per runtime process in development if not provided, preventing token forgery
+// Generate an ephemeral per-process secret only if JWT_SECRET is missing (never use a static hardcoded secret)
 const fallbackSecret = crypto.randomBytes(32).toString('hex');
-if (!process.env.JWT_SECRET && isProd) {
-  console.warn('SECURITY WARNING: JWT_SECRET is not set in production environment variables. Using dynamic ephemeral key.');
+const jwtSecret = (process.env.JWT_SECRET || '').trim();
+if (isProd && !jwtSecret) {
+  console.error('FATAL SECURITY ERROR: JWT_SECRET environment variable is missing in production. Set a strong secret in environment variables.');
+}
+
+const vapidPublicKey = (process.env.VAPID_PUBLIC_KEY || '').trim();
+const vapidPrivateKey = (process.env.VAPID_PRIVATE_KEY || '').trim();
+if (isProd && (!vapidPublicKey || !vapidPrivateKey)) {
+  console.warn('CONFIGURATION WARNING: VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY are not pinned in environment variables. Push subscriptions may invalidate across cold starts.');
 }
 
 export const ENV = {
   PORT: process.env.PORT ? parseInt(process.env.PORT, 10) : 5001,
-  DATABASE_URL: resolveDatabaseUrl(),
-  JWT_SECRET: process.env.JWT_SECRET || 'super-secret-borrowflex-key-2026-v1',
+  DATABASE_URL: databaseUrl,
+  JWT_SECRET: jwtSecret || fallbackSecret,
   NODE_ENV: process.env.NODE_ENV || (process.env.VERCEL ? 'production' : 'development'),
   FIREBASE_PROJECT_ID: process.env.FIREBASE_PROJECT_ID || 'rentu-732b7',
   GEMINI_API_KEY: isPlaceholderKey ? '' : rawGeminiKey,
@@ -52,4 +56,7 @@ export const ENV = {
   CLOUDINARY_CLOUD_NAME: process.env.CLOUDINARY_CLOUD_NAME || '',
   CLOUDINARY_API_KEY: process.env.CLOUDINARY_API_KEY || '',
   CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET || '',
+  VAPID_PUBLIC_KEY: vapidPublicKey,
+  VAPID_PRIVATE_KEY: vapidPrivateKey,
+  VAPID_SUBJECT: (process.env.VAPID_SUBJECT || 'mailto:support@rentu.site').trim(),
 };

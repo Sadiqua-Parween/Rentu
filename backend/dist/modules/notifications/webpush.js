@@ -11,6 +11,7 @@ const https_1 = __importDefault(require("https"));
 const http_1 = __importDefault(require("http"));
 const url_1 = require("url");
 const db_1 = require("../../config/db");
+const env_1 = require("../../config/env");
 function base64UrlToBuffer(b64url) {
     let b64 = b64url.replace(/-/g, '+').replace(/_/g, '/');
     while (b64.length % 4)
@@ -82,20 +83,74 @@ function encryptPayload(clientPublicKeyB64, clientAuthSecretB64, payloadStr) {
     const encrypted = Buffer.concat([cipher.update(padded), cipher.final(), cipher.getAuthTag()]);
     return Buffer.concat([recordHeader, encrypted]);
 }
-// Global VAPID keys (can be set via env, or generated once per server instance)
+// Global VAPID keys (pinned via VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY env vars; ephemeral fallback for local dev only)
 let vapidKeyPair = null;
+function loadPinnedVapidKeys() {
+    const pubEnv = env_1.ENV.VAPID_PUBLIC_KEY;
+    const privEnv = env_1.ENV.VAPID_PRIVATE_KEY;
+    if (!pubEnv || !privEnv)
+        return null;
+    try {
+        // Support standard Web Push base64url raw keys (65-byte uncompressed P-256 public key + 32-byte scalar private key)
+        if (privEnv.includes('BEGIN')) {
+            const privateKey = crypto_1.default.createPrivateKey(privEnv.replace(/\\n/g, '\n'));
+            const publicKey = crypto_1.default.createPublicKey(privateKey);
+            const jwk = publicKey.export({ format: 'jwk' });
+            const rawPublicKey = Buffer.concat([
+                Buffer.from([0x04]),
+                base64UrlToBuffer(jwk.x),
+                base64UrlToBuffer(jwk.y),
+            ]);
+            return {
+                publicKey,
+                privateKey,
+                rawPublicKeyB64: bufferToBase64Url(rawPublicKey),
+            };
+        }
+        const rawPubBuf = base64UrlToBuffer(pubEnv);
+        if (rawPubBuf.length !== 65 || rawPubBuf[0] !== 0x04) {
+            throw new Error('VAPID_PUBLIC_KEY must be an uncompressed 65-byte P-256 EC key in base64url format');
+        }
+        const x = bufferToBase64Url(rawPubBuf.slice(1, 33));
+        const y = bufferToBase64Url(rawPubBuf.slice(33, 65));
+        const d = bufferToBase64Url(base64UrlToBuffer(privEnv));
+        const privateKey = crypto_1.default.createPrivateKey({
+            key: { kty: 'EC', crv: 'P-256', x, y, d },
+            format: 'jwk',
+        });
+        const publicKey = crypto_1.default.createPublicKey({
+            key: { kty: 'EC', crv: 'P-256', x, y },
+            format: 'jwk',
+        });
+        return {
+            publicKey,
+            privateKey,
+            rawPublicKeyB64: bufferToBase64Url(rawPubBuf),
+        };
+    }
+    catch (err) {
+        console.error('Failed to load pinned VAPID keys from environment:', err.message);
+        return null;
+    }
+}
 function getOrCreateVapidKeys() {
     if (!vapidKeyPair) {
-        const kp = crypto_1.default.generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
-        const jwk = kp.publicKey.export({ format: 'jwk' });
-        const x = base64UrlToBuffer(jwk.x);
-        const y = base64UrlToBuffer(jwk.y);
-        const rawPublicKey = Buffer.concat([Buffer.from([0x04]), x, y]);
-        vapidKeyPair = {
-            publicKey: kp.publicKey,
-            privateKey: kp.privateKey,
-            rawPublicKeyB64: bufferToBase64Url(rawPublicKey),
-        };
+        vapidKeyPair = loadPinnedVapidKeys();
+        if (!vapidKeyPair) {
+            if (env_1.ENV.NODE_ENV === 'production') {
+                console.warn('VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY not configured; falling back to ephemeral instance VAPID keys.');
+            }
+            const kp = crypto_1.default.generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
+            const jwk = kp.publicKey.export({ format: 'jwk' });
+            const x = base64UrlToBuffer(jwk.x);
+            const y = base64UrlToBuffer(jwk.y);
+            const rawPublicKey = Buffer.concat([Buffer.from([0x04]), x, y]);
+            vapidKeyPair = {
+                publicKey: kp.publicKey,
+                privateKey: kp.privateKey,
+                rawPublicKeyB64: bufferToBase64Url(rawPublicKey),
+            };
+        }
     }
     return vapidKeyPair;
 }
@@ -110,7 +165,7 @@ function createVapidJwt(endpointUrl) {
     const payload = bufferToBase64Url(Buffer.from(JSON.stringify({
         aud,
         exp: Math.floor(Date.now() / 1000) + 12 * 3600,
-        sub: 'mailto:support@rentu.site',
+        sub: env_1.ENV.VAPID_SUBJECT || 'mailto:support@rentu.site',
     })));
     const unsignedToken = `${header}.${payload}`;
     const sign = crypto_1.default.createSign('SHA256');
