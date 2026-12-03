@@ -191,7 +191,7 @@ $$\text{REQUESTED} \longrightarrow \text{ACCEPTED} \longrightarrow \text{HANDED\
 | **Database** | **PostgreSQL 14+ on Neon Serverless** | 3NF relational database schema with connection pooling, foreign key constraints, and transactional consistency. |
 | **Spatial Proximity** | **Haversine Trigonometric Formula + Geocoding** | Ground distance calculations in SQL and client libraries with zero private address leakage. |
 | **Authentication** | **Dual JWT + Firebase Auth Integration** | Secure Bearer token authentication supporting email/password, demo accounts, and Firebase Auth UIDs. |
-| **Media Cloud Storage** | **Cloudinary CDN / Supabase Storage** | Optimized multi-image uploads, secure CDN URLs, automated image compression. |
+| **Media Cloud Storage** | **Cloudinary CDN** | Signed server-side multi-image & document uploads with magic-byte verification and CDN delivery. |
 | **Artificial Intelligence**| **Google Gemini API** | AI-assisted product listing descriptions, pricing recommendations, and spec parsing. |
 | **Deployment & Hosting** | **Vercel Edge Platform** | Production CDN deployment, automatic SSL, serverless function routing via `vercel.json`. |
 
@@ -219,7 +219,7 @@ Rento/
 │   │   │   ├── notifications/# Notifications & reminder scheduler
 │   │   │   ├── requests/    # Wanted bounty board & fulfillment logic
 │   │   │   ├── support/     # Support ticket creation & triage
-│   │   │   ├── upload/      # Cloudinary / Supabase storage image upload
+│   │   │   ├── upload/      # Signed Cloudinary image & media upload
 │   │   │   └── users/       # Profiles, social graph & trust ratings
 │   │   ├── utils/           # Haversine math, address parsers & helpers
 │   │   ├── app.ts           # Express app setup & middleware registration

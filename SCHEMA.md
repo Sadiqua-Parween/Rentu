@@ -1,8 +1,8 @@
 # SCHEMA.md: Database Architecture & Design
 
-**Database:** PostgreSQL 14+ (Supabase)  
+**Database:** PostgreSQL 14+ (Neon Serverless)  
 **Authentication:** Firebase Auth & JWT  
-**Storage:** Supabase Storage (`item-photos` bucket)  
+**Storage:** Cloudinary CDN  
 **Location:** GPS coordinates with PostGIS / Haversine distance calculations  
 **Normalization:** 1NF, 2NF, and 3NF compliant  
 

@@ -579,7 +579,7 @@ export const HustleHub: React.FC = () => {
 
       if (res?.firebase_error) {
         setResetSuccessMessage(
-          `Supabase database was completely wiped to 0! To delete remaining accounts in Firebase, add FIREBASE_SERVICE_ACCOUNT to Vercel or delete them in Firebase Console > Authentication > Users.`
+          `Neon PostgreSQL database was completely wiped to 0! To delete remaining accounts in Firebase, add FIREBASE_SERVICE_ACCOUNT to Vercel or delete them in Firebase Console > Authentication > Users.`
         );
       } else {
         setResetSuccessMessage('Everything has been reset to zero! The database and Firebase auth have been completely cleared.');
@@ -2442,7 +2442,7 @@ export const HustleHub: React.FC = () => {
                           adminReports?.server_health?.database_connected && !reportsError ? 'bg-emerald-500' : 'bg-red-500'
                         }`} />
                         <span>
-                          {reportsError || !adminReports?.server_health?.database_connected ? 'Disconnected' : 'Supabase Connected'}
+                          {reportsError || !adminReports?.server_health?.database_connected ? 'Disconnected' : 'Neon PG Connected'}
                         </span>
                       </div>
                       <span className="text-[10px] text-ink-muted">3NF Schema Relational Integrity</span>
@@ -2641,7 +2641,7 @@ export const HustleHub: React.FC = () => {
                   </div>
 
                   <p className="text-[11px] text-ink-secondary leading-relaxed bg-surface/80 p-3.5 rounded-xl border border-divider">
-                    ⚠️ <strong>Warning:</strong> Clicking this button will wipe all records completely clean: <strong>no users will remain in Firebase</strong>, <strong>no users in Supabase PostgreSQL</strong>, and all items, bookings, chats, requests, reviews, and support tickets will be cleared out. The website will become brand new for day-one usage.
+                    ⚠️ <strong>Warning:</strong> Clicking this button will wipe all records completely clean: <strong>no users will remain in Firebase</strong>, <strong>no users in Neon PostgreSQL</strong>, and all items, bookings, chats, requests, reviews, and support tickets will be cleared out. The website will become brand new for day-one usage.
                   </p>
 
                   {resetSuccessMessage && (
@@ -2689,7 +2689,7 @@ export const HustleHub: React.FC = () => {
             <div className="text-xs text-ink-secondary space-y-2 bg-canvas p-4 rounded-2xl border border-divider">
               <p className="font-bold text-ink">The following will be completely erased back to 0:</p>
               <ul className="list-disc list-inside space-y-1 text-[11px]">
-                <li><strong className="text-red-500">All users</strong> in Firebase Authentication & Supabase PostgreSQL</li>
+                <li><strong className="text-red-500">All users</strong> in Firebase Authentication & Neon PostgreSQL</li>
                 <li><strong className="text-red-500">All gear items</strong> & photos</li>
                 <li><strong className="text-red-500">All active bookings</strong>, schedules & verification codes</li>
                 <li><strong className="text-red-500">All chat messages</strong>, conversations & community requests</li>
