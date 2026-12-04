@@ -243,6 +243,7 @@ export const DropWishModal: React.FC<DropWishModalProps> = ({
     setErrorMsg('');
     const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
     if (isMobile && cameraInputRef.current) {
+      cameraInputRef.current.value = '';
       cameraInputRef.current.click();
       return;
     }
@@ -260,12 +261,16 @@ export const DropWishModal: React.FC<DropWishModalProps> = ({
             videoRef.current.play();
           }
         }, 100);
-      } else {
-        cameraInputRef.current?.click();
+      } else if (cameraInputRef.current) {
+        cameraInputRef.current.value = '';
+        cameraInputRef.current.click();
       }
     } catch (err: any) {
       console.warn('Webcam access error, falling back to camera file input:', err);
-      cameraInputRef.current?.click();
+      if (cameraInputRef.current) {
+        cameraInputRef.current.value = '';
+        cameraInputRef.current.click();
+      }
     }
   };
 
@@ -584,13 +589,26 @@ export const DropWishModal: React.FC<DropWishModalProps> = ({
                   />
                   <div className="min-w-0 flex-1">
                     <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 block">Photo Attached</span>
-                    <button
-                      type="button"
-                      onClick={() => fileInputRef.current?.click()}
-                      className="text-[11px] text-brand hover:underline cursor-pointer font-bold"
-                    >
-                      Change Photo
-                    </button>
+                    <div className="flex items-center gap-3 mt-0.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (fileInputRef.current) fileInputRef.current.value = '';
+                          fileInputRef.current?.click();
+                        }}
+                        className="text-[11px] text-brand hover:underline cursor-pointer font-bold"
+                      >
+                        Change Photo
+                      </button>
+                      <button
+                        type="button"
+                        onClick={startCamera}
+                        className="text-[11px] text-ink-secondary hover:text-brand hover:underline cursor-pointer font-bold inline-flex items-center gap-1"
+                      >
+                        <Camera className="w-3 h-3" />
+                        <span>Camera</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
               ) : (
