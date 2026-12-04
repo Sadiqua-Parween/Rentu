@@ -16,6 +16,17 @@ const ALLOWED_MIME_TYPES = [
     // Documents (Safe rental agreements, receipts, or verification documents)
     'application/pdf',
 ];
+const ALLOWED_FOLDERS = [
+    'items', 'gear', 'avatars', 'banners', 'requests', 'wishes',
+    'chat', 'chat_videos', 'chat_photos', 'chat_files', 'chat_docs',
+];
+function createSignedCloudinaryParams(folder) {
+    const safeFolder = ALLOWED_FOLDERS.includes(folder) ? folder : 'items';
+    const timestamp = Math.floor(Date.now() / 1000);
+    const strToSign = `folder=${safeFolder}&timestamp=${timestamp}${env_1.ENV.CLOUDINARY_API_SECRET}`;
+    const signature = crypto_1.default.createHash('sha1').update(strToSign).digest('hex');
+    return { safeFolder, timestamp, signature };
+}
 router.post('/', auth_1.authMiddleware, async (req, res) => {
     try {
         const { data: base64Data, filename, contentType = 'image/jpeg', folder = 'items' } = req.body;
@@ -57,14 +68,11 @@ router.post('/', auth_1.authMiddleware, async (req, res) => {
                 }
             }
         }
-        const safeFolder = ['items', 'avatars', 'banners', 'requests', 'chat', 'chat_videos', 'chat_photos', 'chat_files', 'chat_docs'].includes(folder) ? folder : 'items';
         // Cloudinary Upload
         if (!env_1.ENV.CLOUDINARY_CLOUD_NAME || !env_1.ENV.CLOUDINARY_API_KEY || !env_1.ENV.CLOUDINARY_API_SECRET) {
             return (0, response_1.sendError)(res, 'INTERNAL_SERVER_ERROR', 'Cloudinary media storage is not configured', 500);
         }
-        const timestamp = Math.floor(Date.now() / 1000);
-        const strToSign = `folder=${safeFolder}&timestamp=${timestamp}${env_1.ENV.CLOUDINARY_API_SECRET}`;
-        const signature = crypto_1.default.createHash('sha1').update(strToSign).digest('hex');
+        const { safeFolder, timestamp, signature } = createSignedCloudinaryParams(folder);
         const formData = new URLSearchParams();
         formData.append('file', `data:${cleanContentType};base64,${cleanBase64}`);
         formData.append('api_key', env_1.ENV.CLOUDINARY_API_KEY);
@@ -92,6 +100,36 @@ router.post('/', auth_1.authMiddleware, async (req, res) => {
         console.error('Backend upload handler error:', err);
         const isProd = env_1.ENV.NODE_ENV === 'production';
         return (0, response_1.sendError)(res, 'INTERNAL_SERVER_ERROR', isProd ? 'An error occurred during file upload.' : (err.message || 'Upload failed'), 500);
+    }
+});
+/**
+ * Issue a signed Cloudinary upload token so large files (>2.5 MB) upload directly via FormData
+ * without hitting serverless JSON body payload limits (HTTP 413).
+ */
+router.post('/signature', auth_1.authMiddleware, async (req, res) => {
+    try {
+        const { folder = 'items', contentType = 'image/jpeg', sizeBytes } = req.body || {};
+        const cleanContentType = String(contentType).toLowerCase().trim();
+        if (cleanContentType && !ALLOWED_MIME_TYPES.includes(cleanContentType) && !cleanContentType.startsWith('image/')) {
+            return (0, response_1.sendError)(res, 'BAD_REQUEST', 'Unsupported file type.', 400);
+        }
+        if (typeof sizeBytes === 'number' && sizeBytes > MAX_FILE_SIZE_BYTES) {
+            return (0, response_1.sendError)(res, 'BAD_REQUEST', 'File exceeds the maximum upload limit of 25 MB', 400);
+        }
+        if (!env_1.ENV.CLOUDINARY_CLOUD_NAME || !env_1.ENV.CLOUDINARY_API_KEY || !env_1.ENV.CLOUDINARY_API_SECRET) {
+            return (0, response_1.sendError)(res, 'INTERNAL_SERVER_ERROR', 'Cloudinary media storage is not configured', 500);
+        }
+        const { safeFolder, timestamp, signature } = createSignedCloudinaryParams(folder);
+        return (0, response_1.sendSuccess)(res, {
+            signature,
+            timestamp,
+            folder: safeFolder,
+            apiKey: env_1.ENV.CLOUDINARY_API_KEY,
+            cloudName: env_1.ENV.CLOUDINARY_CLOUD_NAME,
+        });
+    }
+    catch (err) {
+        return (0, response_1.sendError)(res, 'INTERNAL_SERVER_ERROR', 'Failed to generate upload signature', 500);
     }
 });
 exports.default = router;

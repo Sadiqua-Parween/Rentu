@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { X, Upload, MapPin, Loader2, Trash2, Plus, AlertCircle } from 'lucide-react';
+import { X, Upload, Camera, MapPin, Loader2, Trash2, Plus, AlertCircle } from 'lucide-react';
 import { Item, SavedLocation } from '../lib/types';
 import { api } from '../lib/api';
 import { useAuth } from '../lib/authContext';
@@ -48,6 +48,7 @@ export const EditItemModal: React.FC<EditItemModalProps> = ({
   const [isDeleting, setIsDeleting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (savedLocations.length > 0 && !selectedLocationId) {
@@ -112,10 +113,18 @@ export const EditItemModal: React.FC<EditItemModalProps> = ({
       setErrorMsg('');
     } catch (err: any) {
       console.error('Photo upload error:', err);
-      setErrorMsg('Failed to upload image(s). Please try again.');
+      setErrorMsg(err.message || 'Failed to upload image(s). Please try again.');
     } finally {
       setIsUploading(false);
-      if (fileInputRef.current) fileInputRef.current.value = '';
+      if (e.target) e.target.value = '';
+    }
+  };
+
+  const handleCameraClick = () => {
+    setErrorMsg('');
+    if (cameraInputRef.current) {
+      cameraInputRef.current.value = '';
+      cameraInputRef.current.click();
     }
   };
 
@@ -374,6 +383,14 @@ export const EditItemModal: React.FC<EditItemModalProps> = ({
               onChange={handlePhotoUpload}
               className="hidden"
             />
+            <input
+              ref={cameraInputRef}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              onChange={handlePhotoUpload}
+              className="hidden"
+            />
 
             <div className="grid grid-cols-3 sm:grid-cols-5 gap-2.5">
               {imageUrls.map((url, idx) => (
@@ -411,21 +428,41 @@ export const EditItemModal: React.FC<EditItemModalProps> = ({
               ))}
 
               {imageUrls.length < 5 && (
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={isUploading}
-                  className="aspect-square rounded-xl border border-dashed border-divider hover:border-brand/60 bg-canvas flex flex-col items-center justify-center gap-1 text-center cursor-pointer transition-colors"
-                >
-                  {isUploading ? (
-                    <Loader2 className="w-4 h-4 text-brand animate-spin" />
-                  ) : (
-                    <>
-                      <Upload className="w-4 h-4 text-ink-secondary" />
-                      <span className="text-[10px] font-bold text-ink-secondary">+ Add</span>
-                    </>
-                  )}
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (fileInputRef.current) fileInputRef.current.value = '';
+                      fileInputRef.current?.click();
+                    }}
+                    disabled={isUploading}
+                    className="aspect-square rounded-xl border border-dashed border-divider hover:border-brand/60 bg-canvas flex flex-col items-center justify-center gap-1 text-center cursor-pointer transition-colors disabled:opacity-50"
+                  >
+                    {isUploading ? (
+                      <Loader2 className="w-4 h-4 text-brand animate-spin" />
+                    ) : (
+                      <>
+                        <Upload className="w-4 h-4 text-ink-secondary" />
+                        <span className="text-[10px] font-bold text-ink-secondary">Upload</span>
+                      </>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleCameraClick}
+                    disabled={isUploading}
+                    className="aspect-square rounded-xl border border-dashed border-divider hover:border-brand/60 bg-canvas flex flex-col items-center justify-center gap-1 text-center cursor-pointer transition-colors disabled:opacity-50"
+                  >
+                    {isUploading ? (
+                      <Loader2 className="w-4 h-4 text-brand animate-spin" />
+                    ) : (
+                      <>
+                        <Camera className="w-4 h-4 text-brand" />
+                        <span className="text-[10px] font-bold text-ink-secondary">Camera</span>
+                      </>
+                    )}
+                  </button>
+                </>
               )}
             </div>
           </div>
