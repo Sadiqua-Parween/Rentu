@@ -11,8 +11,8 @@ const auth_1 = require("../../middleware/auth");
 const router = (0, express_1.Router)();
 const MAX_FILE_SIZE_BYTES = 25 * 1024 * 1024; // 25MB max upload limit matching chat attachments
 const ALLOWED_MIME_TYPES = [
-    // Images (Standard web image formats for listings, avatars, and proof photos)
-    'image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml',
+    // Images (Standard web + mobile camera image formats for listings, avatars, and proof photos)
+    'image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml', 'image/heic', 'image/heif', 'image/avif',
     // Documents (Safe rental agreements, receipts, or verification documents)
     'application/pdf',
 ];
@@ -33,9 +33,10 @@ router.post('/', auth_1.authMiddleware, async (req, res) => {
         if (!base64Data) {
             return (0, response_1.sendError)(res, 'BAD_REQUEST', 'File data is required', 400);
         }
-        const cleanContentType = String(contentType).toLowerCase().trim();
+        const rawMime = String(contentType).toLowerCase().trim();
+        const cleanContentType = rawMime === 'image/jpg' ? 'image/jpeg' : rawMime;
         if (!ALLOWED_MIME_TYPES.includes(cleanContentType)) {
-            return (0, response_1.sendError)(res, 'BAD_REQUEST', 'Unsupported file type. Please upload images, videos, or documents up to 25 MB.', 400);
+            return (0, response_1.sendError)(res, 'BAD_REQUEST', 'Unsupported file type. Please upload images or PDF documents up to 25 MB.', 400);
         }
         // Strip data URL prefix if present (e.g. data:image/jpeg;base64, data:video/mp4;base64, etc.)
         const cleanBase64 = base64Data.replace(/^data:[a-zA-Z0-9/+-]+;base64,/i, '');
@@ -43,8 +44,11 @@ router.post('/', auth_1.authMiddleware, async (req, res) => {
         if (buffer.length > MAX_FILE_SIZE_BYTES) {
             return (0, response_1.sendError)(res, 'BAD_REQUEST', 'File exceeds the maximum upload limit of 25 MB', 400);
         }
-        // Cryptographic magic byte verification for images
-        if (cleanContentType.startsWith('image/')) {
+        // Cryptographic magic byte verification for standard raster/SVG images (skip for HEIC/AVIF ISOBMFF containers)
+        if (cleanContentType.startsWith('image/') &&
+            cleanContentType !== 'image/heic' &&
+            cleanContentType !== 'image/heif' &&
+            cleanContentType !== 'image/avif') {
             const isJpeg = buffer.length >= 3 && buffer[0] === 0xFF && buffer[1] === 0xD8 && buffer[2] === 0xFF;
             const isPng = buffer.length >= 4 && buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4E && buffer[3] === 0x47;
             const isGif = buffer.length >= 4 && buffer[0] === 0x47 && buffer[1] === 0x49 && buffer[2] === 0x46 && buffer[3] === 0x38;
