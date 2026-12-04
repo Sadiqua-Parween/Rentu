@@ -52,9 +52,16 @@ export function sanitizeData(data: any): any {
  */
 export const inputSanitizer = (req: Request, res: Response, next: NextFunction) => {
   if (req.body && typeof req.body === 'object') {
-    // Skip raw buffers (such as file uploads)
+    // Skip raw buffers (such as file uploads) and preserve base64 binary payload intact on upload endpoint
     if (!Buffer.isBuffer(req.body)) {
-      req.body = sanitizeData(req.body);
+      if ((req.path === '/api/upload' || req.path === '/upload') && typeof req.body.data === 'string') {
+        const rawData = req.body.data;
+        const rest = { ...req.body };
+        delete rest.data;
+        req.body = { ...sanitizeData(rest), data: rawData };
+      } else {
+        req.body = sanitizeData(req.body);
+      }
     }
   }
 

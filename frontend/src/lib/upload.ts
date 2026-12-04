@@ -29,17 +29,18 @@ function canvasToBlob(canvas: HTMLCanvasElement, mimeType: string, quality: numb
  * so 5-15MB mobile photos shrink to ~250-600KB crisp JPEGs without hitting 413 limits.
  */
 async function compressImageIfNeeded(file: File): Promise<{ blob: Blob; contentType: string; filename: string }> {
-  const mime = (file.type || '').toLowerCase();
+  const rawMime = (file.type || '').toLowerCase().trim();
+  const mime = rawMime === 'image/jpg' ? 'image/jpeg' : rawMime;
   const isCompressibleImage =
     (mime.startsWith('image/') && mime !== 'image/svg+xml' && mime !== 'image/gif') ||
-    (!mime && /\.(jpe?g|png|webp|heic|heif|bmp)$/i.test(file.name));
+    (!mime && /\.(jpe?g|png|webp|heic|heif|avif|bmp)$/i.test(file.name));
 
   if (!isCompressibleImage || typeof document === 'undefined') {
     return { blob: file, contentType: mime || 'application/octet-stream', filename: file.name };
   }
 
-  // Already small JPEG/WebP under 900KB: keep original quality as-is
-  if (file.size <= 900 * 1024 && (mime === 'image/jpeg' || mime === 'image/webp')) {
+  // Already small standard web image under 900KB: keep original quality as-is
+  if (file.size <= 900 * 1024 && (mime === 'image/jpeg' || mime === 'image/webp' || mime === 'image/png')) {
     return { blob: file, contentType: mime, filename: file.name };
   }
 
@@ -171,6 +172,10 @@ async function uploadDirectToCloudinary(
  * Automatically compresses high-resolution phone photos and falls back to signed direct upload if needed.
  */
 export async function uploadItemPhoto(file: File, folder: string = 'items'): Promise<string> {
+  if (!file || file.size === 0) {
+    throw new Error('Selected photo is empty (0 bytes). Please capture or select another image.');
+  }
+
   const token = localStorage.getItem('borrowflex_token');
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
@@ -181,8 +186,12 @@ export async function uploadItemPhoto(file: File, folder: string = 'items'): Pro
 
   const prepared = await compressImageIfNeeded(file);
 
-  // If binary exceeds safe serverless proxy size, go straight to signed multipart FormData upload
-  if (prepared.blob.size > MAX_PROXY_BINARY_BYTES) {
+  // If binary exceeds safe serverless proxy size or is a special mobile format (HEIC/AVIF), use signed direct upload
+  const useDirectUpload =
+    prepared.blob.size > MAX_PROXY_BINARY_BYTES ||
+    ['image/heic', 'image/heif', 'image/avif', 'application/octet-stream'].includes(prepared.contentType);
+
+  if (useDirectUpload) {
     return await uploadDirectToCloudinary(prepared.blob, prepared.filename, prepared.contentType, folder, headers);
   }
 
@@ -204,6 +213,14 @@ export async function uploadItemPhoto(file: File, folder: string = 'items'): Pro
 
   if (!res.ok) {
     const errJson = await res.json().catch(() => ({}));
+    // Retry via signed direct upload if proxy rejected a valid camera image format
+    if (res.status === 400 && prepared.contentType.startsWith('image/') && !errJson.error?.message?.includes('SVG')) {
+      try {
+        return await uploadDirectToCloudinary(prepared.blob, prepared.filename, prepared.contentType, folder, headers);
+      } catch {
+        // Fall through to original error message if direct upload also fails
+      }
+    }
     throw new Error(errJson.error?.message || errJson.message || `Media upload returned status ${res.status}`);
   }
 

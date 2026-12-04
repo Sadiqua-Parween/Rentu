@@ -110,6 +110,8 @@ export const DropGearModal: React.FC<DropGearModalProps> = ({
     setOffersPickup(false);
     setPickupFee(0);
     setErrorMsg('');
+    setIsUploading(false);
+    setIsSubmitting(false);
     if (fileInputRef.current) fileInputRef.current.value = '';
     if (cameraInputRef.current) cameraInputRef.current.value = '';
     stopCamera();

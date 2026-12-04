@@ -80122,12 +80122,16 @@ var import_express8 = __toESM(require_express2());
 var router8 = (0, import_express8.Router)();
 var MAX_FILE_SIZE_BYTES = 25 * 1024 * 1024;
 var ALLOWED_MIME_TYPES = [
-  // Images (Standard web image formats for listings, avatars, and proof photos)
+  // Images (Standard web + mobile camera image formats for listings, avatars, and proof photos)
   "image/jpeg",
+  "image/jpg",
   "image/png",
   "image/webp",
   "image/gif",
   "image/svg+xml",
+  "image/heic",
+  "image/heif",
+  "image/avif",
   // Documents (Safe rental agreements, receipts, or verification documents)
   "application/pdf"
 ];
@@ -80157,16 +80161,17 @@ router8.post("/", authMiddleware, async (req, res) => {
     if (!base64Data) {
       return sendError(res, "BAD_REQUEST", "File data is required", 400);
     }
-    const cleanContentType = String(contentType).toLowerCase().trim();
+    const rawMime = String(contentType).toLowerCase().trim();
+    const cleanContentType = rawMime === "image/jpg" ? "image/jpeg" : rawMime;
     if (!ALLOWED_MIME_TYPES.includes(cleanContentType)) {
-      return sendError(res, "BAD_REQUEST", "Unsupported file type. Please upload images, videos, or documents up to 25 MB.", 400);
+      return sendError(res, "BAD_REQUEST", "Unsupported file type. Please upload images or PDF documents up to 25 MB.", 400);
     }
     const cleanBase64 = base64Data.replace(/^data:[a-zA-Z0-9/+-]+;base64,/i, "");
     const buffer = Buffer.from(cleanBase64, "base64");
     if (buffer.length > MAX_FILE_SIZE_BYTES) {
       return sendError(res, "BAD_REQUEST", "File exceeds the maximum upload limit of 25 MB", 400);
     }
-    if (cleanContentType.startsWith("image/")) {
+    if (cleanContentType.startsWith("image/") && cleanContentType !== "image/heic" && cleanContentType !== "image/heif" && cleanContentType !== "image/avif") {
       const isJpeg = buffer.length >= 3 && buffer[0] === 255 && buffer[1] === 216 && buffer[2] === 255;
       const isPng = buffer.length >= 4 && buffer[0] === 137 && buffer[1] === 80 && buffer[2] === 78 && buffer[3] === 71;
       const isGif = buffer.length >= 4 && buffer[0] === 71 && buffer[1] === 73 && buffer[2] === 70 && buffer[3] === 56;
@@ -83126,7 +83131,14 @@ function sanitizeData(data) {
 var inputSanitizer = (req, res, next) => {
   if (req.body && typeof req.body === "object") {
     if (!Buffer.isBuffer(req.body)) {
-      req.body = sanitizeData(req.body);
+      if ((req.path === "/api/upload" || req.path === "/upload") && typeof req.body.data === "string") {
+        const rawData = req.body.data;
+        const rest = { ...req.body };
+        delete rest.data;
+        req.body = { ...sanitizeData(rest), data: rawData };
+      } else {
+        req.body = sanitizeData(req.body);
+      }
     }
   }
   if (req.query && typeof req.query === "object") {
